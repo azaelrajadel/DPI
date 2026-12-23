@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "Resultado de Ubicaciones";
+}
+<h2>Resultado de Ubicaciones</h2>
+<hr />
+
+<h3>Para qué sirve</h3>
+<p>
+    Muestra el resultado del <a href="@Url.Action("Algoritmo", "Help")">algoritmo de ubicación</a>: la posición asignada a
+    cada artículo y, para las relaciones fuertes entre artículos, a qué distancia han quedado. Se abre automáticamente al
+    terminar el algoritmo y desde el menú <em>Resultado de Ubicaciones</em> (habilitado cuando el proyecto ya tiene
+    ubicaciones). La pantalla se titula <em>Resultados de la Ubicación</em>.
+</p>
+
+<h3>Ubicación de Productos (tabla de la izquierda)</h3>
+<p>
+    Arriba aparece la <strong>Cantidad Efectiva de Referencias A(20%)</strong>: cuántos artículos forman el grupo de
+    referencias A (los de mayores ventas; ver <a href="@Url.Action("DatosCalculados", "Help")#significativos">Datos Significativos</a>).
+</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué muestra</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número interno del artículo.</td></tr>
+        <tr><td>Descripción</td><td>Descripción del artículo.</td></tr>
+        <tr><td>Ventas (unds)</td><td>Unidades vendidas del artículo según el RowData.</td></tr>
+        <tr><td>Pedidos (unds)</td><td>Número de pedidos distintos en que aparece.</td></tr>
+        <tr><td>Peso (kg)</td><td>Peso del artículo según el maestro.</td></tr>
+        <tr><td>Ubicación</td><td>Posición asignada al artículo (1, 2, 3...). Los artículos sin ventas aparecen en las últimas posiciones.</td></tr>
+    </tbody>
+</table>
+<p>
+    Pulse los títulos <em>Item</em>, <em>Ventas (unds)</em>, <em>Pedidos (unds)</em>, <em>Peso (kg)</em> o <em>Ubicación</em>
+    para ordenar por esa columna (vuelva a pulsar para invertir el orden). Ordenar por <em>Ubicación</em> da la lista de
+    artículos en el orden de las posiciones.
+</p>
+<div class="alert alert-info">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    Los números de ubicación son posiciones de una secuencia. La correspondencia entre cada número y un hueco físico del
+    almacén (pasillo, estantería, nivel) depende del diseño de su almacén; si tiene dudas, consulte con soporte.
+</div>
+
+<h3>Listado de Relaciones Fuertes entre Referencias A y Resto (tabla de la derecha)</h3>
+<p>Las mismas parejas de <a href="@Url.Action("DatosCalculados", "Help")#significativos">Datos Significativos</a>, ahora con la distancia entre las ubicaciones asignadas:</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna / dato</th><th scope="col">Qué muestra</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número de orden (de mayor a menor número de coincidencias).</td></tr>
+        <tr><td>Artículo Ref. A</td><td>Descripción del artículo que es referencia A.</td></tr>
+        <tr><td>Artículo Ref. No A</td><td>Descripción del artículo relacionado, que no es referencia A.</td></tr>
+        <tr><td>Coincidencias</td><td>Número de pedidos en que aparecen juntos.</td></tr>
+        <tr><td>Distancia</td><td>Separación entre las ubicaciones asignadas a los dos artículos, en número de posiciones.</td></tr>
+        <tr><td>Distancia Menor / Mayor / Promedio</td><td>La distancia más pequeña, la más grande y la media de todas las parejas del listado.</td></tr>
+    </tbody>
+</table>
+<p>
+    <strong>Cómo interpretarlo:</strong> en general, cuanto menores sean las distancias de las parejas con muchas
+    coincidencias, más cerca han quedado los artículos que se piden juntos. Puede comparar dos ejecuciones (por ejemplo, en
+    una copia del proyecto con otros parámetros) mirando la distancia promedio.
+</p>
+
+<h3>Exportar a Excel</h3>
+<p>
+    Pulse <strong><i class="fas fa-file-excel" aria-hidden="true"></i> Exportar a Excel</strong>. El navegador descarga el fichero
+    <code>Ubicaciones.xlsx</code> con:
+</p>
+<ul>
+    <li><strong>Columnas A a F</strong>: todos los artículos del proyecto con código, descripción, ventas, pedidos, peso y ubicación.</li>
+    <li><strong>Columnas I a L</strong>: las relaciones fuertes (artículo referencia A, artículo no A, coincidencias y distancia), de mayor a menor número de coincidencias.</li>
+</ul>
+<p>Si falla verá «Ocurrió un error al generar el archivo Excel.» (no se descarga ningún fichero): recargue la página e inténtelo de nuevo; si se repite, contacte con soporte.</p>
+
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+    Si vuelve a importar con éxito el maestro o el RowData, los resultados se borran (si la importación falla, no cambia nada). Exporte antes a Excel lo que quiera conservar, o
+    trabaje sobre una <a href="@Url.Action("Proyectos", "Help")">copia del proyecto</a>.
+</div>

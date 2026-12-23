@@ -1,0 +1,483 @@
+﻿@{
+    ViewBag.Title = "Estructura de los ficheros que se importan";
+}
+<h2>Estructura de los ficheros que se importan</h2>
+<hr />
+
+<p>
+    DPI trabaja con <strong>dos ficheros</strong> que usted prepara a partir de los datos de su almacén o de su sistema de
+    gestión. Esta página explica con detalle cómo deben ser, con ejemplos, las reglas que aplica el programa al leerlos y
+    cómo resolver los errores más frecuentes.
+</p>
+<div class="alert alert-info">
+    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+    <strong>Las dos importaciones son «todo o nada».</strong> El programa revisa el fichero completo antes de cambiar nada.
+    Si encuentra algún error, no importa nada, le indica la fila o línea y la causa de cada error, y el proyecto conserva
+    los datos que tenía. Corrija el fichero y vuelva a importarlo.
+</div>
+<ul>
+    <li><a href="#relacion">Cómo se relacionan los dos ficheros</a></li>
+    <li><a href="#maestro">Maestro de artículos (Excel)</a>: <a href="#maestro-columnas">columnas</a>, <a href="#maestro-ejemplo">ejemplo</a>, <a href="#maestro-reglas">reglas</a>, <a href="#maestro-efecto">qué hace el programa</a>, <a href="#errores-maestro">errores</a></li>
+    <li><a href="#rowdata">RowData de pedidos (CSV)</a>: <a href="#rowdata-columnas">columnas</a>, <a href="#rowdata-ejemplo">ejemplo</a>, <a href="#rowdata-reglas">reglas</a>, <a href="#rowdata-efecto">qué hace el programa</a>, <a href="#errores-rowdata">errores</a></li>
+    <li><a href="#comprobacion">Lista de comprobación antes de importar</a></li>
+    <li><a href="#excel">Consejos para preparar los ficheros desde Excel</a></li>
+</ul>
+
+@* ===================================================================================================== *@
+<h3 id="relacion">Cómo se relacionan los dos ficheros</h3>
+<p>
+    El <strong>maestro</strong> dice <em>qué artículos hay</em>; el <strong>RowData</strong> dice <em>qué se ha pedido</em>.
+    Los dos se unen por el <strong>código del artículo</strong>: el valor de la columna <code>CodProd</code> de cada línea del
+    RowData tiene que existir, escrito igual, en la columna <code>CodProd</code> del maestro.
+</p>
+<pre class="ayuda-esquema">
+  MAESTRO DE ARTÍCULOS (Excel)                    ROWDATA DE PEDIDOS (CSV)
+  un artículo por fila                            una línea por artículo y pedido
+ +---------+-----------------+------+           +------------+--------+---------+----------+
+ | CodProd | Descripcion     | Peso |           | Dia pedido | Pedido | CodProd | Unidades |
+ +---------+-----------------+------+           +------------+--------+---------+----------+
+ | A001    | Tornillo M6     |  1   | &lt;-------- | 02/01/2024 | 1001   | A001    |   100    |
+ | A002    | Tuerca M6       |  1   | &lt;-------- | 02/01/2024 | 1001   | A002    |   100    |
+ | B010    | Caja de herram. |  5   | &lt;-------- | 02/01/2024 | 1002   | B010    |     1    |
+ +---------+-----------------+------+           | 03/01/2024 | 1003   | Z999    |     4    |  --&gt; Z999 no está en el
+                                                +------------+--------+---------+----------+      maestro: se descarta
+</pre>
+<ul>
+    <li>Cada artículo del maestro aparece <strong>una sola vez</strong>; en el RowData el mismo artículo aparece en tantas líneas como pedidos lo contengan.</li>
+    <li>Las líneas del RowData cuyo código <strong>no está en el maestro</strong> se importan, pero se descartan al hacer la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a>, que informa de cuántas líneas se han descartado (como <code>Z999</code> en el esquema).</li>
+    <li>Los artículos del maestro que <strong>no aparecen</strong> en el RowData quedan con ventas y pedidos a 0; los artículos sin ventas aparecen en las últimas posiciones.</li>
+    <li>Para que dos códigos coincidan no importan las mayúsculas/minúsculas ni los espacios del principio y del final, que se quitan al importar (<code>a001</code> y <code> A001 </code> cruzan con <code>A001</code>). <strong>Sí</strong> importan los ceros a la izquierda (<code>42</code> no cruza con <code>0042</code>) y las tildes (<code>CAFE</code> no cruza con <code>CAFÉ</code>).</li>
+</ul>
+
+@* ===================================================================================================== *@
+<h3 id="maestro">Maestro de artículos (Excel)</h3>
+
+<h4>1. Formato del fichero</h4>
+<ul>
+    <li><strong>Libro de Excel</strong> <code>.xlsx</code>, <code>.xls</code> o <code>.xlsm</code>. Un CSV o un texto al que se le ha cambiado la extensión no sirve.</li>
+    <li>Tamaño máximo del fichero: <strong>50 MB</strong>.</li>
+    <li>En cada hoja, la <strong>fila 1 es la cabecera</strong> con los nombres de las columnas, sin títulos encima.</li>
+    <li>Los datos empiezan en la fila 2: <strong>un artículo por fila</strong>.</li>
+    <li>Se leen <strong>todas las hojas</strong> del libro, cada una por los nombres de su cabecera.</li>
+</ul>
+
+<h4 id="maestro-columnas">2. Columnas</h4>
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr><th scope="col">Cabecera</th><th scope="col">Para qué sirve</th><th scope="col">Tipo de dato</th><th scope="col">Formato</th><th scope="col">Longitud máxima</th><th scope="col">Obligatorio</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>CodProd</code></td>
+            <td>Código único del artículo. Es el código que debe aparecer en el RowData.</td>
+            <td>Texto (también se admiten números)</td>
+            <td>Los espacios del principio y del final se quitan. Si tiene ceros a la izquierda, la columna debe tener formato <strong>Texto</strong>.</td>
+            <td>50 caracteres</td>
+            <td>Sí, y único en todo el libro</td>
+            <td><code>A001</code></td>
+        </tr>
+        <tr>
+            <td><code>Descripcion</code> (o <code>Descripción</code>)</td>
+            <td>Nombre del artículo; es lo que se ve en las pantallas de resultados.</td>
+            <td>Texto</td>
+            <td>Libre</td>
+            <td>100 caracteres</td>
+            <td>Sí</td>
+            <td><code>Tornillo M6</code></td>
+        </tr>
+        <tr>
+            <td><code>Peso</code></td>
+            <td>Peso del artículo (la pantalla lo muestra como kg).</td>
+            <td>Número (se guarda como entero)</td>
+            <td>Celda numérica, o texto con un número con <strong>punto</strong> decimal (<code>2.5</code>). No negativo. Los decimales se redondean.</td>
+            <td>—</td>
+            <td>Sí</td>
+            <td><code>2</code></td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    Los nombres de la cabecera no distinguen mayúsculas, se aceptan con o sin tilde en <em>Descripción</em> y se ignoran los
+    espacios antes o después del nombre. Puede haber otras columnas (familia, proveedor...) y en cualquier orden: el programa
+    busca estas tres por su nombre e ignora el resto.
+</p>
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>Cuidado con el peso:</strong> el peso se guarda como número entero (en pantalla figura como kg). Los decimales se
+    redondean al entero más próximo (0,5 → 1; 2,5 → 3; 2,4 → 2), así que los pesos menores de 0,5 quedan en 0. El programa
+    le avisa al terminar. Si sus pesos tienen decimales, consulte con soporte la unidad que debe usar.
+</div>
+
+<h4 id="maestro-ejemplo">3. Ejemplo</h4>
+<p>Hoja de Excel (fila 1 = cabecera; la columna <em>Familia</em> es opcional y se ignora):</p>
+<table class="table table-sm table-bordered" style="max-width:40rem">
+    <thead>
+        <tr><th scope="col"></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr>
+    </thead>
+    <tbody>
+        <tr><th>1</th><td><strong>CodProd</strong></td><td><strong>Descripcion</strong></td><td><strong>Peso</strong></td><td><strong>Familia</strong></td></tr>
+        <tr><th>2</th><td>A001</td><td>Tornillo M6</td><td class="text-right">1</td><td>Tornillería</td></tr>
+        <tr><th>3</th><td>A002</td><td>Tuerca M6</td><td class="text-right">1</td><td>Tornillería</td></tr>
+        <tr><th>4</th><td>A003</td><td>Arandela plana 6 mm</td><td class="text-right">1</td><td>Tornillería</td></tr>
+        <tr><th>5</th><td>B010</td><td>Caja de herramientas</td><td class="text-right">5</td><td>Herramienta</td></tr>
+        <tr><th>6</th><td>C100</td><td>Taladro percutor</td><td class="text-right">3</td><td>Herramienta</td></tr>
+        <tr><th>7</th><td>0042</td><td>Cinta aislante</td><td class="text-right">1</td><td>Electricidad</td></tr>
+    </tbody>
+</table>
+<p class="small text-muted">En la fila 7 el código <code>0042</code> tiene un cero a la izquierda: la columna A debe tener formato Texto para que Excel no lo convierta en <code>42</code>.</p>
+
+<h4 id="maestro-reglas">4. Reglas</h4>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:28%">Situación</th><th scope="col">Qué hace el programa</th></tr></thead>
+    <tbody>
+        <tr><td>Cabecera en mayúsculas o minúsculas, con tilde (<code>Descripción</code>) o con espacios alrededor</td><td>Se acepta.</td></tr>
+        <tr><td>Columnas adicionales o en otro orden (también distinto en cada hoja)</td><td>Se aceptan: cada hoja se lee por los nombres de su cabecera.</td></tr>
+        <tr><td>Hoja con artículos a la que le falta alguna de las tres columnas, o con un título encima de la cabecera</td><td>Error que nombra la hoja; no se importa nada.</td></tr>
+        <tr><td>Hoja con una de las columnas repetida (dos columnas <code>Peso</code>)</td><td>Error que nombra la hoja y la columna.</td></tr>
+        <tr><td>Hoja vacía (sin filas de datos)</td><td>Se ignora.</td></tr>
+        <tr><td>Hojas ocultas</td><td class="table-warning"><strong>Cuidado:</strong> también se importan. Antes de importar, muestre las hojas ocultas (botón derecho sobre las pestañas &gt; <em>Mostrar</em>) y elimine las que no sean de artículos.</td></tr>
+        <tr><td>Hoja de notas o instrucciones con contenido</td><td>Error si no tiene las tres columnas; si las tiene, sus filas se importan como artículos. Deje en el libro solo las hojas de artículos.</td></tr>
+        <tr><td>Filas totalmente vacías (en medio o al final)</td><td>Se ignoran.</td></tr>
+        <tr><td>Código, descripción o peso vacíos en una fila con datos</td><td>Error con la hoja y la fila.</td></tr>
+        <tr><td>Celdas con error de Excel (<code>#N/A</code>, <code>#DIV/0!</code>...)</td><td class="table-warning"><strong>Cuidado:</strong> se leen como celdas vacías («el código está vacío», «el peso está vacío»). Si sus columnas se calculan en Excel, corrija esos errores o pegue solo los valores antes de importar.</td></tr>
+        <tr><td>Código de más de 50 caracteres o descripción de más de 100</td><td>Error con la hoja y la fila.</td></tr>
+        <tr><td>Código repetido (en la misma hoja o en hojas distintas)</td><td>Error con la lista de códigos repetidos. Se consideran iguales <code>A1</code>, <code>a1</code>, <code>A1 </code> y <code> A1</code>.</td></tr>
+        <tr><td>Códigos con tildes o Ñ (<code>CAFÉ</code>, <code>PEÑA</code>)</td><td>Se aceptan y cruzan con el RowData. <code>CAFÉ</code> y <code>CAFE</code> son códigos distintos.</td></tr>
+        <tr><td>Código con ceros a la izquierda (<code>0042</code>)</td><td>Si la celda es <strong>Texto</strong> se conserva <code>0042</code>. Si es numérica, Excel guarda <code>42</code> y el código ya no coincidirá con el del RowData.</td></tr>
+        <tr><td>Código numérico</td><td>Un número entero se guarda sin decimales (<code>2</code>). Un número con decimales se guarda con coma decimal (<code>2,5</code>); evítelo.</td></tr>
+        <tr><td>Peso con decimales</td><td>Se redondea al entero más próximo (0,5 → 1; 2,5 → 3; 0,4 → 0) y al terminar aparece un aviso.</td></tr>
+        <tr><td>Peso escrito como texto</td><td>Se acepta si es un número entero (<code>5</code>) o con punto decimal (<code>2.5</code>). Con coma (<code>2,5</code>) o con letras (<code>abc</code>) es un error. Lo más seguro es usar celdas numéricas.</td></tr>
+        <tr><td>Peso 0</td><td>Se acepta; al terminar aparece un aviso con cuántos artículos han quedado con peso 0.</td></tr>
+        <tr><td>Peso negativo, muy grande (más de 2.147.483.647), o una fecha o VERDADERO/FALSO en la celda</td><td>Error con la hoja y la fila.</td></tr>
+        <tr><td>Caracteres que no existen en el juego de caracteres de Windows occidental (emojis, letras de otros alfabetos)</td><td class="table-warning"><strong>Cuidado:</strong> se guardan como <code>?</code>. Use solo letras del alfabeto latino (las tildes y la Ñ sí se admiten).</td></tr>
+        <tr><td>Libro sin artículos (solo cabecera o solo filas vacías)</td><td>Error; el maestro anterior se mantiene.</td></tr>
+    </tbody>
+</table>
+
+<h4 id="maestro-efecto">5. Qué hace el programa al importar el maestro</h4>
+<ol>
+    <li><strong>Revisa el libro entero</strong>: cabeceras de cada hoja, todas las filas y los códigos repetidos. Si hay errores, muestra hasta 10 (con la hoja y la fila de Excel) e indica cuántos más hay. <strong>No importa nada</strong> y el maestro anterior se mantiene.</li>
+    <li>Si no hay errores, <strong>reemplaza</strong> el maestro anterior del proyecto por el del fichero (no lo completa) y <strong>borra los datos calculados</strong> (relaciones, datos significativos y ubicaciones). El RowData y los parámetros se conservan.</li>
+    <li>Muestra el aviso «El archivo se importó de manera exitosa», los primeros artículos y el <em>Total de líneas</em> actualizado y, si procede, los <strong>avisos</strong> de pesos redondeados o con valor 0.</li>
+</ol>
+<p>Después de importarlo, repita la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a>.</p>
+
+<h4 id="errores-maestro">6. Errores frecuentes del maestro</h4>
+<p>
+    Los mensajes aparecen en una ventana y empiezan por <code>Error:</code>. Las partes en cursiva cambian según el caso.
+    Cuando el libro tiene errores en las filas, el mensaje tiene esta forma:
+</p>
+<pre>Error: El archivo contiene errores y no se ha importado nada; el maestro anterior se mantiene. Hoja «Hoja1», fila 5: el peso «2,5» no es un número; Hoja «Hoja1», fila 9: el código está vacío (y 3 más).</pre>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:42%">Mensaje (o parte del mensaje)</th><th scope="col">Causa</th><th scope="col">Solución</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><code>Error: La hoja «<em>Hoja1</em>» no tiene las columnas obligatorias CodProd, Descripcion y Peso.</code></td>
+            <td>Esa hoja tiene datos pero le falta una columna, el nombre está mal escrito o la cabecera no está en la fila 1.</td>
+            <td>Escriba en la fila 1 de la hoja <code>CodProd</code>, <code>Descripcion</code> y <code>Peso</code>, o elimine la hoja si no es de artículos.</td>
+        </tr>
+        <tr>
+            <td><code>Error: La hoja «<em>Hoja1</em>» tiene la columna <em>Peso</em> repetida.</code></td>
+            <td>Dos columnas con el mismo nombre.</td>
+            <td>Deje solo una.</td>
+        </tr>
+        <tr>
+            <td><code>Hoja «<em>H</em>», fila <em>N</em>: el código está vacío</code> / <code>la descripción está vacía</code> / <code>el peso está vacío</code></td>
+            <td>Falta ese dato en la fila (o la celda tiene un error de Excel como <code>#N/A</code>).</td>
+            <td>Complete la celda o elimine la fila.</td>
+        </tr>
+        <tr>
+            <td><code>Hoja «<em>H</em>», fila <em>N</em>: el código supera los 50 caracteres</code> / <code>la descripción supera los 100 caracteres</code></td>
+            <td>Texto demasiado largo.</td>
+            <td>Acórtelo.</td>
+        </tr>
+        <tr>
+            <td><code>Hoja «<em>H</em>», fila <em>N</em>: el peso «<em>valor</em>» no es un número</code></td>
+            <td>Peso con letras, con coma decimal escrita como texto, o una fecha o VERDADERO/FALSO.</td>
+            <td>Convierta la columna Peso a número.</td>
+        </tr>
+        <tr>
+            <td><code>Hoja «<em>H</em>», fila <em>N</em>: el peso no puede ser negativo</code> / <code>el peso «<em>valor</em>» es demasiado grande</code></td>
+            <td>Valor de peso no válido.</td>
+            <td>Corrija el peso.</td>
+        </tr>
+        <tr>
+            <td><code>Error: El maestro contiene códigos de artículo duplicados: <em>A1, B7...</em> (y <em>N</em> más). No se ha importado nada; el maestro anterior se mantiene.</code></td>
+            <td>Hay códigos repetidos (también entre hojas, o que solo se diferencian en mayúsculas o en espacios).</td>
+            <td>Deje cada código una sola vez. En Excel: <em>Datos &gt; Quitar duplicados</em> sobre la columna CodProd, o resalte duplicados con formato condicional.</td>
+        </tr>
+        <tr>
+            <td><code>Error: El archivo no contiene artículos.</code></td>
+            <td>El libro solo tiene la cabecera o filas vacías.</td>
+            <td>Revise que ha elegido el libro correcto.</td>
+        </tr>
+        <tr>
+            <td><code>Error: El archivo no es un libro de Excel válido (.xls, .xlsx o .xlsm).</code></td>
+            <td>El fichero no es un libro de Excel (por ejemplo, un CSV renombrado) o está dañado.</td>
+            <td>Ábralo en Excel y guárdelo como <em>Libro de Excel (*.xlsx)</em>.</td>
+        </tr>
+        <tr>
+            <td><code>No se seleccionó ningún archivo.</code></td>
+            <td>No se eligió fichero o está vacío (0 bytes).</td>
+            <td>Elija el libro correcto.</td>
+        </tr>
+        <tr>
+            <td><code>El archivo supera el tamaño máximo permitido (50 MB).</code></td>
+            <td>El libro ocupa más de 50 MB.</td>
+            <td>Quite las hojas y columnas que no se usan (o guárdelo como .xlsx) y vuelva a importarlo.</td>
+        </tr>
+        <tr>
+            <td><code>El proyecto tiene un proceso en curso.</code></td>
+            <td>El proyecto está importando o ejecutando el algoritmo.</td>
+            <td>Espere a que termine.</td>
+        </tr>
+        <tr>
+            <td><code>Error: Se ha producido un error durante la importación. <em>…</em></code></td>
+            <td>Error inesperado al guardar los datos. No se ha cambiado nada.</td>
+            <td>Vuelva a intentarlo; si se repite, contacte con soporte.</td>
+        </tr>
+    </tbody>
+</table>
+
+@* ===================================================================================================== *@
+<h3 id="rowdata">RowData de pedidos (CSV)</h3>
+
+<h4>1. Formato del fichero</h4>
+<ul>
+    <li><strong>Fichero de texto CSV</strong> con extensión <code>.csv</code> (en mayúsculas o minúsculas). No se admiten libros de Excel.</li>
+    <li>Separador de columnas: <strong>punto y coma</strong> (<code>;</code>). Ni coma ni tabulador.</li>
+    <li><strong>4 columnas</strong> en cada línea, <strong>siempre en este orden</strong>: fecha; pedido; código de producto; cantidad.</li>
+    <li><strong>Primera línea = cabecera</strong>. El programa <strong>siempre descarta la primera línea</strong> sin leerla, así que su texto da igual (se recomienda <code>Dia pedido;Pedido;CodProd;Unidades</code>).</li>
+    <li>Una línea por cada artículo de cada pedido.</li>
+    <li>Finales de línea de Windows, de Unix o de Mac: todos valen.</li>
+    <li>Codificación: UTF-8 (con o sin BOM), Unicode (UTF-16) con BOM o ANSI (Windows-1252). Las tildes y la Ñ se leen bien en todas ellas.</li>
+</ul>
+
+<h4 id="rowdata-columnas">2. Columnas</h4>
+<p>
+    Las columnas se reconocen <strong>por su posición</strong>, no por el nombre de la cabecera. La 4ª columna
+    (<code>Unidades</code>) es la cantidad pedida; en la pantalla del RowData aparece como <em>Cantidad(Unds)</em>.
+</p>
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr><th scope="col">Posición</th><th scope="col">Cabecera recomendada</th><th scope="col">Para qué sirve</th><th scope="col">Tipo de dato</th><th scope="col">Formato</th><th scope="col">Longitud máxima</th><th scope="col">Obligatorio</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1ª</td><td><code>Dia pedido</code></td>
+            <td>Fecha del pedido.</td>
+            <td>Fecha</td>
+            <td><strong>dd/mm/aaaa</strong>: día/mes/año con barras y año de 4 cifras (también <code>2/1/2024</code>). Debe ser una fecha real y sin hora.</td>
+            <td>—</td><td>Sí</td><td><code>02/01/2024</code></td>
+        </tr>
+        <tr>
+            <td>2ª</td><td><code>Pedido</code></td>
+            <td>Número o código que identifica el pedido. Todas las líneas de un mismo pedido llevan el mismo valor.</td>
+            <td>Texto</td>
+            <td>Letras y números. Los espacios del principio y del final se quitan.</td>
+            <td><strong>50 caracteres</strong></td><td>Sí</td><td><code>1001</code></td>
+        </tr>
+        <tr>
+            <td>3ª</td><td><code>CodProd</code></td>
+            <td>Código del artículo pedido. Debe existir en la columna <code>CodProd</code> del maestro.</td>
+            <td>Texto</td>
+            <td>Igual que en el maestro. Los espacios del principio y del final se quitan.</td>
+            <td><strong>50 caracteres</strong></td><td>Sí</td><td><code>A001</code></td>
+        </tr>
+        <tr>
+            <td>4ª</td><td><code>Unidades</code></td>
+            <td>Cantidad: unidades del artículo en esa línea del pedido.</td>
+            <td>Número entero</td>
+            <td>Con o sin signo (<code>-4</code>, <code>+5</code>), sin decimales y <strong>sin separador de miles</strong> (<code>1000</code>, no <code>1.000</code>).</td>
+            <td>—</td><td>Sí</td><td><code>100</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h4 id="rowdata-ejemplo">3. Ejemplo</h4>
+<p>Contenido del fichero <code>pedidos.csv</code> abierto con el Bloc de notas (cabecera y 5 líneas de 3 pedidos):</p>
+<pre>Dia pedido;Pedido;CodProd;Unidades
+02/01/2024;1001;A001;100
+02/01/2024;1001;A002;100
+02/01/2024;1002;B010;1
+03/01/2024;1003;A001;50
+03/01/2024;1003;0042;2</pre>
+<p class="small text-muted">
+    El pedido 1001 tiene dos líneas (artículos A001 y A002). El código <code>0042</code> conserva el cero a la izquierda,
+    igual que en el maestro.
+</p>
+
+<h4 id="rowdata-reglas">4. Reglas</h4>
+<p>Las líneas se numeran como en el Bloc de notas: la cabecera es la línea 1. Los mensajes de error indican ese número de línea.</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:28%">Situación</th><th scope="col">Qué hace el programa</th></tr></thead>
+    <tbody>
+        <tr><td>Texto de la cabecera distinto (<code>Fecha;Num;Art;Cant</code>)</td><td>Da igual: la primera línea siempre se descarta.</td></tr>
+        <tr><td>Fichero sin cabecera</td><td>La primera línea de datos se toma como cabecera y no se importa. Añada siempre una línea de cabecera.</td></tr>
+        <tr><td>Columnas en otro orden</td><td class="table-warning"><strong>Cuidado:</strong> las columnas se leen por posición. Si cambia el orden, dará errores o, si los valores encajan (por ejemplo, pedido y código intercambiados), se guardarán en el campo equivocado. Respete el orden fecha; pedido; código; cantidad.</td></tr>
+        <tr><td>Líneas en blanco o con solo <code>;</code> (en cualquier sitio, también al final)</td><td>Se ignoran.</td></tr>
+        <tr><td><code>;</code> al final de la línea o columnas sobrantes <strong>vacías</strong></td><td>Se toleran.</td></tr>
+        <tr><td>Columnas sobrantes con contenido, o menos de 4 columnas</td><td>Error con el número de línea.</td></tr>
+        <tr><td>Separador coma o tabulador</td><td>Error en todas las líneas («se esperaban 4 columnas ... y hay 1»). Use punto y coma.</td></tr>
+        <tr><td>Campos entre comillas (<code>"A001"</code>)</td><td>Se aceptan: las comillas se quitan, y un <code>;</code> dentro de las comillas forma parte del valor.</td></tr>
+        <tr><td>Salto de línea dentro de un campo entre comillas</td><td class="table-warning"><strong>Cuidado:</strong> el salto de línea parte la línea en dos y las dos partes dan error. Quite los saltos de línea de las celdas antes de guardar el CSV.</td></tr>
+        <tr><td>Fecha <code>dd/mm/aaaa</code> o <code>d/m/aaaa</code></td><td>Se acepta.</td></tr>
+        <tr><td>Fecha con otro formato: <code>2024-01-02</code>, <code>02-01-2024</code>, <code>02.01.2024</code>, año con 2 cifras (<code>02/01/24</code>), con hora (<code>02/01/2024 10:30</code>), mes/día (<code>01/13/2024</code>), imposible (<code>31/02/2024</code>) o vacía</td><td>Error con el número de línea.</td></tr>
+        <tr><td>Pedido o código vacíos, o de más de 50 caracteres</td><td>Error con el número de línea.</td></tr>
+        <tr><td>Cantidad con decimales (<code>1,5</code>), con separador de miles (<code>1.000</code>), con letras o vacía</td><td>Error con el número de línea.</td></tr>
+        <tr><td>Cantidad con espacios alrededor (<code> 3 </code>) o con signo (<code>+5</code>)</td><td>Se acepta.</td></tr>
+        <tr><td>Cantidad negativa (<code>-3</code>)</td><td>Se acepta y <strong>resta</strong> ventas al artículo (por ejemplo, devoluciones); la línea cuenta igualmente como pedido en <em>Pedidos(unds)</em>. Si no quiere que cuenten, quítelas del fichero.</td></tr>
+        <tr><td>Líneas repetidas (mismo pedido, código y fecha)</td><td>Se aceptan y sus cantidades se <strong>suman</strong>.</td></tr>
+        <tr><td>Código que no está en el maestro</td><td>La línea se importa, pero se descarta en la actualización de las tablas, que informa de cuántas líneas se han descartado.</td></tr>
+        <tr><td>Pedido o código con espacios al principio o al final (<code> 1001 </code>, <code> A001 </code>)</td><td>Los espacios se quitan al importar.</td></tr>
+        <tr><td>Código en minúsculas o con espacios alrededor (<code>a001</code>, <code> A001 </code>)</td><td>Cruza con <code>A001</code> del maestro.</td></tr>
+        <tr><td>Código sin los ceros a la izquierda (<code>42</code> frente a <code>0042</code>) o sin la tilde del maestro</td><td>No cruza con el maestro y la línea se descarta. Escriba los códigos exactamente igual en los dos ficheros (columna como Texto en Excel).</td></tr>
+        <tr><td>Tildes y Ñ en códigos y pedidos</td><td>Se aceptan y cruzan con el maestro (UTF-8, Unicode con BOM o ANSI).</td></tr>
+        <tr><td>Fichero «casi» UTF-8: guardado en UTF-8 pero con algún carácter dañado</td><td class="table-warning"><strong>Cuidado:</strong> si un solo carácter no es UTF-8 válido, el programa lee el fichero entero como ANSI. Las tildes aparecen como caracteres raros (<code>CAFÃ‰</code>) y esos códigos no cruzan. Si ve caracteres así en la pantalla del RowData, vuelva a guardar el fichero (por ejemplo, desde Excel o el Bloc de notas) y reimpórtelo.</td></tr>
+        <tr><td>Caracteres que no existen en el juego de caracteres de Windows occidental (emojis, letras de otros alfabetos)</td><td class="table-warning"><strong>Cuidado:</strong> se guardan como <code>?</code> y pueden hacer que dos códigos distintos parezcan iguales o que un código no coincida con el del maestro. Use solo letras del alfabeto latino.</td></tr>
+        <tr><td>Unicode (UTF-16) sin BOM</td><td>No se reconoce y da errores. Guárdelo como UTF-8 o ANSI.</td></tr>
+        <tr><td>Fichero vacío o solo con la cabecera</td><td>Error; el RowData anterior se mantiene.</td></tr>
+        <tr><td>Línea de más de 65.536 caracteres (por ejemplo, un fichero sin saltos de línea)</td><td>Error con el número de línea; no se importa nada.</td></tr>
+        <tr><td>Fichero muy grande</td><td>Se admiten ficheros de más de un millón de líneas; la importación tarda unos minutos.</td></tr>
+    </tbody>
+</table>
+
+<h4 id="rowdata-efecto">5. Qué hace el programa al importar el RowData</h4>
+<ol>
+    <li><strong>Revisa el fichero entero</strong> («En progreso (validando el archivo): <em>N</em>% completado»). Si hay errores, muestra hasta 10 (con su número de línea) e indica cuántos más hay. <strong>No importa nada</strong>: el RowData y los datos calculados anteriores se mantienen.</li>
+    <li>Si no hay errores, lo importa («En progreso (importando): <em>N</em>% completado»): <strong>reemplaza</strong> el RowData anterior por el del fichero y <strong>borra los datos calculados</strong> del proyecto: relaciones, datos significativos, pedidos, y las ventas, pedidos y ubicaciones de los artículos (vuelven a 0). Los artículos del maestro y los parámetros se conservan. Si se produjera un fallo durante este paso, tampoco cambia nada.</li>
+    <li>Muestra «Importación completada.», el <em>Total de líneas</em> (las líneas de datos importadas, sin la cabecera ni las líneas en blanco) y el aviso «El archivo se importó de manera exitosa».</li>
+</ol>
+<p>
+    Si la importación se detiene antes de terminar, el panel muestra «Importación cancelada.»: no ha cambiado nada (el RowData
+    y los datos calculados anteriores se mantienen). Vuelva a seleccionar el fichero para importarlo.
+</p>
+<p>
+    Las líneas se guardan tal como vienen. En la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a>, las
+    líneas cuyo código no está en el maestro se descartan (la pantalla dice cuántas) y las líneas repetidas del mismo pedido,
+    artículo y fecha se suman.
+</p>
+
+<h4 id="errores-rowdata">6. Errores frecuentes del RowData</h4>
+<p>
+    El mensaje aparece en el panel <em>Estado de la Ejecución de la Importación</em> y empieza por <code>Error:</code>. Cuando el
+    fichero tiene errores en las líneas, el mensaje tiene esta forma:
+</p>
+<pre>Error: El archivo contiene errores y no se ha importado nada; los datos anteriores se mantienen. Línea 3: la fecha «2024-01-02» no tiene el formato dd/mm/aaaa; Línea 8: la cantidad «1,5» no es un número entero (y 2 más).</pre>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:42%">Mensaje (o parte del mensaje)</th><th scope="col">Causa</th><th scope="col">Solución</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><code>Línea <em>N</em>: se esperaban 4 columnas (fecha;pedido;código;cantidad) y hay <em>X</em></code></td>
+            <td>La línea tiene columnas de más con contenido o de menos. Si sale en todas las líneas con «hay 1», el separador no es <code>;</code>.</td>
+            <td>Revise esa línea; guarde el CSV con punto y coma.</td>
+        </tr>
+        <tr>
+            <td><code>Línea <em>N</em>: la fecha «<em>valor</em>» no tiene el formato dd/mm/aaaa</code></td>
+            <td>Fecha vacía, con otro formato, con hora, con año de 2 cifras o imposible.</td>
+            <td>Formatee la columna de fecha como <code>dd/mm/aaaa</code>.</td>
+        </tr>
+        <tr>
+            <td><code>Línea <em>N</em>: el número de pedido está vacío</code> / <code>el código de producto está vacío</code></td>
+            <td>Falta el pedido o el código en esa línea.</td>
+            <td>Complete el dato o elimine la línea.</td>
+        </tr>
+        <tr>
+            <td><code>Línea <em>N</em>: el número de pedido supera los 50 caracteres</code> / <code>el código de producto supera los 50 caracteres</code></td>
+            <td>Valor demasiado largo (o columnas desplazadas).</td>
+            <td>Acórtelo; revise el orden de las columnas.</td>
+        </tr>
+        <tr>
+            <td><code>Línea <em>N</em>: la cantidad «<em>valor</em>» no es un número entero</code></td>
+            <td>Cantidad vacía, con decimales, con separador de miles o con letras.</td>
+            <td>Deje la cantidad como número entero sin separador de miles.</td>
+        </tr>
+        <tr>
+            <td><code>Línea <em>N</em>: es demasiado larga (más de 65.536 caracteres)</code></td>
+            <td>Esa línea es enorme (o el fichero no tiene saltos de línea): no es un CSV de RowData.</td>
+            <td>Revise que ha elegido el fichero correcto y que se guardó como CSV.</td>
+        </tr>
+        <tr>
+            <td><code>Error: El archivo no contiene líneas de datos (está vacío o solo tiene la cabecera).</code></td>
+            <td>El fichero está vacío o solo tiene la cabecera (o líneas en blanco).</td>
+            <td>Elija el fichero correcto.</td>
+        </tr>
+        <tr>
+            <td><code>Error: Formato de archivo no soportado.</code></td>
+            <td>El fichero no tiene la extensión <code>.csv</code> (por ejemplo, un libro de Excel).</td>
+            <td>Guárdelo como CSV desde Excel.</td>
+        </tr>
+        <tr>
+            <td><code>Error: El proyecto tiene un proceso en curso.</code></td>
+            <td>El proyecto está importando o ejecutando el algoritmo.</td>
+            <td>Espere a que termine.</td>
+        </tr>
+        <tr>
+            <td><code>Error: Error al iniciar la importación.</code></td>
+            <td>Fallo de comunicación con el servidor o sesión caducada.</td>
+            <td>Recargue la página y vuelva a intentarlo.</td>
+        </tr>
+        <tr>
+            <td><code>Error: Se ha producido un error durante la importación. <em>…</em></code></td>
+            <td>Error inesperado al guardar los datos. No se ha cambiado nada.</td>
+            <td>Vuelva a intentarlo; si se repite, contacte con soporte.</td>
+        </tr>
+        <tr>
+            <td>«Importación completada.» pero faltan ventas de algunos artículos</td>
+            <td>Sus códigos no coinciden con el maestro (ceros a la izquierda, tildes) o el fichero no tenía cabecera.</td>
+            <td>Revise el aviso de líneas descartadas de la <a href="@Url.Action("Actualizar", "Help")">actualización</a> y la pantalla <a href="@Url.Action("DatosCalculados", "Help")">Total de Ventas y Pedidos por Artículos</a> (artículos con ventas 0).</td>
+        </tr>
+    </tbody>
+</table>
+
+@* ===================================================================================================== *@
+<h3 id="comprobacion">Lista de comprobación antes de importar</h3>
+<h4>Maestro de artículos</h4>
+<ul>
+    <li>☐ Es un libro de Excel (.xlsx, .xls o .xlsm) y está cerrado en Excel.</li>
+    <li>☐ En cada hoja de artículos, la fila 1 tiene <code>CodProd</code>, <code>Descripcion</code> y <code>Peso</code>, sin títulos encima.</li>
+    <li>☐ No hay hojas de notas ni hojas ocultas que no sean de artículos.</li>
+    <li>☐ Todos los artículos tienen código, descripción y peso, y no hay celdas con errores de Excel (<code>#N/A</code>...).</li>
+    <li>☐ Los códigos son únicos, de 50 caracteres como máximo y sin caracteres de otros alfabetos.</li>
+    <li>☐ La columna de códigos tiene formato Texto si hay códigos con ceros a la izquierda.</li>
+    <li>☐ Los pesos son números no negativos. Recuerde que se guardan como enteros (los pesos menores de 0,5 quedan en 0); si sus pesos tienen decimales, consulte con soporte la unidad que debe usar.</li>
+</ul>
+<h4>RowData de pedidos</h4>
+<ul>
+    <li>☐ Es un fichero <code>.csv</code> con separador <code>;</code>.</li>
+    <li>☐ La primera línea es la cabecera.</li>
+    <li>☐ Las columnas están en el orden fecha; pedido; código; cantidad.</li>
+    <li>☐ Las fechas son dd/mm/aaaa (año de 4 cifras, sin hora).</li>
+    <li>☐ Pedidos y códigos tienen 50 caracteres como máximo; los códigos son los mismos del maestro (mismos ceros a la izquierda y tildes).</li>
+    <li>☐ Las cantidades son números enteros sin separador de miles.</li>
+    <li>☐ No hay saltos de línea dentro de las celdas.</li>
+</ul>
+
+@* ===================================================================================================== *@
+<h3 id="excel">Consejos para preparar los ficheros desde Excel</h3>
+<h4>Códigos como texto (los dos ficheros)</h4>
+<ol>
+    <li>Antes de pegar o escribir los códigos, seleccione la columna de códigos, botón derecho &gt; <em>Formato de celdas</em> &gt; <em>Texto</em>.</li>
+    <li>Si los códigos ya se han convertido en números (se han perdido los ceros), recupérelos desde el origen; cambiar el formato después no devuelve los ceros.</li>
+</ol>
+<h4>Maestro</h4>
+<ul>
+    <li>Guarde con <em>Archivo &gt; Guardar como &gt; Libro de Excel (*.xlsx)</em>.</li>
+    <li>Elimine las hojas que no sean de artículos (también las ocultas).</li>
+    <li>Si las columnas se calculan en Excel, copie y pegue solo los valores para evitar celdas con error.</li>
+    <li>Compruebe duplicados con <em>Inicio &gt; Formato condicional &gt; Reglas para resaltar celdas &gt; Valores duplicados</em>.</li>
+</ul>
+<h4>RowData (guardar como CSV)</h4>
+<ol>
+    <li>Ponga las columnas en el orden: fecha, pedido, código, cantidad, y una fila 1 de cabecera.</li>
+    <li>Columna de fecha: <em>Formato de celdas &gt; Personalizada</em> con <code>dd/mm/aaaa</code> (sin hora).</li>
+    <li>Columna de cantidad: <em>Formato de celdas &gt; Número</em>, 0 decimales y <strong>sin</strong> separador de miles.</li>
+    <li>Columnas de pedido y código: formato <em>Texto</em>.</li>
+    <li><em>Archivo &gt; Guardar como</em> y elija <strong>CSV (delimitado por comas) (*.csv)</strong> o <strong>CSV UTF-8 (delimitado por comas) (*.csv)</strong>. Con la configuración regional española de Windows, Excel separa las columnas con <strong>punto y coma</strong>, que es lo que necesita DPI.</li>
+    <li>Abra el fichero resultante con el <strong>Bloc de notas</strong> y compruebe que el separador es <code>;</code> y que las fechas son dd/mm/aaaa.</li>
+</ol>
+<div class="alert alert-info">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    Excel admite como máximo 1.048.576 filas por hoja. Si su histórico de pedidos tiene más líneas, genere el CSV
+    directamente desde su sistema de gestión respetando esta misma estructura.
+</div>

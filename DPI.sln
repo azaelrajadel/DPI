@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28010.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DPI", "DPI\DPI.csproj", "{98BE420D-2AE5-4D7E-9916-69C21DB18601}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DPI.Tests", "DPI.Tests\DPI.Tests.csproj", "{5C1D7A42-8E3B-4F6A-9B21-D4A7E0C93F18}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{98BE420D-2AE5-4D7E-9916-69C21DB18601}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98BE420D-2AE5-4D7E-9916-69C21DB18601}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98BE420D-2AE5-4D7E-9916-69C21DB18601}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98BE420D-2AE5-4D7E-9916-69C21DB18601}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C1D7A42-8E3B-4F6A-9B21-D4A7E0C93F18}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C1D7A42-8E3B-4F6A-9B21-D4A7E0C93F18}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C1D7A42-8E3B-4F6A-9B21-D4A7E0C93F18}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C1D7A42-8E3B-4F6A-9B21-D4A7E0C93F18}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {760B2A03-2B69-4E49-AF14-CF2DDA515AFF}
+	EndGlobalSection
+EndGlobal

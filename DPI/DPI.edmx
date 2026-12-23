@@ -1,0 +1,810 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="DPIModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Articulo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="codigo" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="descripcion" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="peso" Type="int" Nullable="false" />
+          <Property Name="ventas" Type="int" Nullable="false" />
+          <Property Name="ordenes" Type="int" Nullable="false" />
+          <Property Name="ubicacion" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="CalcIncidenciaConjunta">
+          <Key>
+            <PropertyRef Name="idArticuloA" />
+            <PropertyRef Name="idArticuloB" />
+          </Key>
+          <Property Name="idArticuloA" Type="int" Nullable="false" />
+          <Property Name="idArticuloB" Type="int" Nullable="false" />
+          <Property Name="cantidad" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="IndicadoresRelMixtas">
+          <Key>
+            <PropertyRef Name="idArticuloA" />
+            <PropertyRef Name="idArticuloB" />
+          </Key>
+          <Property Name="idArticuloA" Type="int" Nullable="false" />
+          <Property Name="descripcionA" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="idArticuloB" Type="int" Nullable="false" />
+          <Property Name="descripcionB" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="cantidad" Type="int" Nullable="false" />
+          <Property Name="distancia" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="IndicadoresTop20">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="descripcion" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="ventas" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Parametros">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+          </Key>
+          <Property Name="porVentas" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="porPedidos" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="porPeso" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="porCoincidencia" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="nroSimulaciones" Type="int" Nullable="false" />
+          <Property Name="nroIndividuos" Type="int" Nullable="false" />
+          <Property Name="porAlmacen" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="valorRelFuerte" Type="int" Nullable="false" />
+          <Property Name="corrVentas" Type="int" Nullable="false" />
+          <Property Name="corrRelaciones" Type="int" Nullable="false" />
+          <Property Name="incluirSolInicial" Type="bit" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Pedido">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="codigo" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="idArticulo" Type="int" Nullable="false" />
+          <Property Name="cantidad" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Proyecto">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+          </Key>
+          <Property Name="idProyecto" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="nombre" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="cliente" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="elaborado" Type="varchar" MaxLength="50" />
+          <Property Name="aprobado" Type="varchar" MaxLength="50" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="idUsuario" Type="nvarchar" MaxLength="256" Nullable="false" />
+          <Property Name="actualizacionCompleta" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RowData">
+          <Key>
+            <PropertyRef Name="linea" />
+          </Key>
+          <Property Name="linea" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="pedido" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="codProd" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="cantidad" Type="int" Nullable="false" />
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'DPI.dbo.qArticulo' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="qArticulo">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+            <PropertyRef Name="id" />
+            <PropertyRef Name="codigo" />
+            <PropertyRef Name="descripcion" />
+            <PropertyRef Name="peso" />
+            <PropertyRef Name="ventas" />
+            <PropertyRef Name="ordenes" />
+            <PropertyRef Name="ubicacion" />
+          </Key>
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="codigo" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="descripcion" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="peso" Type="int" Nullable="false" />
+          <Property Name="ventas" Type="int" Nullable="false" />
+          <Property Name="ordenes" Type="int" Nullable="false" />
+          <Property Name="ubicacion" Type="int" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'DPI.dbo.qRowData' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="qRowData">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+            <PropertyRef Name="linea" />
+            <PropertyRef Name="pedido" />
+            <PropertyRef Name="codProd" />
+            <PropertyRef Name="fecha" />
+            <PropertyRef Name="cantidad" />
+          </Key>
+          <Property Name="idProyecto" Type="int" Nullable="false" />
+          <Property Name="linea" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="pedido" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="codProd" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="cantidad" Type="int" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_Articulo_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Articulo" Type="Self.Articulo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Articulo">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CalcIncidenciaConjunta_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1" />
+          <End Role="CalcIncidenciaConjunta" Type="Self.CalcIncidenciaConjunta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="CalcIncidenciaConjunta">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_IndicadoresRelMixtas_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1" />
+          <End Role="IndicadoresRelMixtas" Type="Self.IndicadoresRelMixtas" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="IndicadoresRelMixtas">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_IndicadoresTop20_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1" />
+          <End Role="IndicadoresTop20" Type="Self.IndicadoresTop20" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="IndicadoresTop20">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Parametros_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Parametros" Type="Self.Parametros" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Parametros">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Pedido_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1" />
+          <End Role="Pedido" Type="Self.Pedido" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Pedido">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RowData_Proyecto">
+          <End Role="Proyecto" Type="Self.Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RowData" Type="Self.RowData" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="RowData">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CalcIncidenciaConjunta_Articulo">
+          <End Role="Articulo" Type="Self.Articulo" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="CalcIncidenciaConjunta" Type="Self.CalcIncidenciaConjunta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Articulo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="CalcIncidenciaConjunta">
+              <PropertyRef Name="idArticuloA" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Pedido_Articulo">
+          <End Role="Articulo" Type="Self.Articulo" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Pedido" Type="Self.Pedido" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Articulo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Pedido">
+              <PropertyRef Name="idArticulo" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="DPIModelStoreContainer">
+          <EntitySet Name="Articulo" EntityType="Self.Articulo" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CalcIncidenciaConjunta" EntityType="Self.CalcIncidenciaConjunta" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="IndicadoresRelMixtas" EntityType="Self.IndicadoresRelMixtas" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="IndicadoresTop20" EntityType="Self.IndicadoresTop20" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Parametros" EntityType="Self.Parametros" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Pedido" EntityType="Self.Pedido" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Proyecto" EntityType="Self.Proyecto" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RowData" EntityType="Self.RowData" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="qArticulo" EntityType="Self.qArticulo" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT
+    [qArticulo].[idProyecto] AS [idProyecto],
+    [qArticulo].[id] AS [id],
+    [qArticulo].[codigo] AS [codigo], 
+    [qArticulo].[descripcion] AS [descripcion], 
+    [qArticulo].[peso] AS [peso], 
+    [qArticulo].[ventas] AS [ventas], 
+    [qArticulo].[ordenes] AS [ordenes], 
+    [qArticulo].[ubicacion] AS [ubicacion]
+    FROM [dbo].[qArticulo] AS [qArticulo]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="qRowData" EntityType="Self.qRowData" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT
+    [qRowData].[idProyecto] AS [idProyecto],
+    [qRowData].[linea] AS [linea],
+    [qRowData].[pedido] AS [pedido], 
+    [qRowData].[codProd] AS [codProd], 
+    [qRowData].[fecha] AS [fecha], 
+    [qRowData].[cantidad] AS [cantidad]
+    FROM [dbo].[qRowData] AS [qRowData]</DefiningQuery>
+          </EntitySet>
+          <AssociationSet Name="FK_CalcIncidenciaConjunta_Articulo" Association="Self.FK_CalcIncidenciaConjunta_Articulo">
+            <End Role="Articulo" EntitySet="Articulo" />
+            <End Role="CalcIncidenciaConjunta" EntitySet="CalcIncidenciaConjunta" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Pedido_Articulo" Association="Self.FK_Pedido_Articulo">
+            <End Role="Articulo" EntitySet="Articulo" />
+            <End Role="Pedido" EntitySet="Pedido" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Articulo_Proyecto" Association="Self.FK_Articulo_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Articulo" EntitySet="Articulo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CalcIncidenciaConjunta_Proyecto" Association="Self.FK_CalcIncidenciaConjunta_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="CalcIncidenciaConjunta" EntitySet="CalcIncidenciaConjunta" />
+          </AssociationSet>
+          <AssociationSet Name="FK_IndicadoresRelMixtas_Proyecto" Association="Self.FK_IndicadoresRelMixtas_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="IndicadoresRelMixtas" EntitySet="IndicadoresRelMixtas" />
+          </AssociationSet>
+          <AssociationSet Name="FK_IndicadoresTop20_Proyecto" Association="Self.FK_IndicadoresTop20_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="IndicadoresTop20" EntitySet="IndicadoresTop20" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Parametros_Proyecto" Association="Self.FK_Parametros_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Parametros" EntitySet="Parametros" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Pedido_Proyecto" Association="Self.FK_Pedido_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Pedido" EntitySet="Pedido" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RowData_Proyecto" Association="Self.FK_RowData_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="RowData" EntitySet="RowData" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="DPIModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="CalcIncidenciaConjunta">
+          <Key>
+            <PropertyRef Name="idArticuloA" />
+            <PropertyRef Name="idArticuloB" />
+          </Key>
+          <Property Name="idArticuloA" Type="Int32" Nullable="false" />
+          <Property Name="idArticuloB" Type="Int32" Nullable="false" />
+          <Property Name="cantidad" Type="Int32" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Articulo" Relationship="DPIModel.FK_CalcIncidenciaConjunta_Articulo" FromRole="CalcIncidenciaConjunta" ToRole="Articulo" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_CalcIncidenciaConjunta_Proyecto" FromRole="CalcIncidenciaConjunta" ToRole="Proyecto" />
+        </EntityType>
+        <EntityType Name="Pedido">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="fecha" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="idArticulo" Type="Int32" Nullable="false" />
+          <Property Name="cantidad" Type="Int32" Nullable="false" />
+          <Property Name="codigo" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Articulo" Relationship="DPIModel.FK_Pedido_Articulo" FromRole="Pedido" ToRole="Articulo" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_Pedido_Proyecto" FromRole="Pedido" ToRole="Proyecto" />
+        </EntityType>
+        <EntityContainer Name="DPIEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="CalcIncidenciaConjunta" EntityType="Self.CalcIncidenciaConjunta" />
+          <EntitySet Name="Pedido" EntityType="Self.Pedido" />
+          <EntitySet Name="RowData" EntityType="DPIModel.RowData" />
+          <EntitySet Name="Articulo" EntityType="DPIModel.Articulo" />
+          <AssociationSet Name="FK_CalcIncidenciaConjunta_Articulo" Association="DPIModel.FK_CalcIncidenciaConjunta_Articulo">
+            <End Role="Articulo" EntitySet="Articulo" />
+            <End Role="CalcIncidenciaConjunta" EntitySet="CalcIncidenciaConjunta" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Pedido_Articulo" Association="DPIModel.FK_Pedido_Articulo">
+            <End Role="Articulo" EntitySet="Articulo" />
+            <End Role="Pedido" EntitySet="Pedido" />
+          </AssociationSet>
+          <EntitySet Name="Parametros" EntityType="DPIModel.Parametros" />
+          <EntitySet Name="IndicadoresRelMixtas" EntityType="DPIModel.IndicadoresRelMixtas" />
+          <EntitySet Name="IndicadoresTop20" EntityType="DPIModel.IndicadoresTop20" />
+          <EntitySet Name="qRowData" EntityType="DPIModel.qRowData" />
+          <EntitySet Name="qArticulo" EntityType="DPIModel.qArticulo" />
+          <EntitySet Name="Proyecto" EntityType="DPIModel.Proyecto" />
+          <AssociationSet Name="FK_Articulo_Proyecto" Association="DPIModel.FK_Articulo_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Articulo" EntitySet="Articulo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CalcIncidenciaConjunta_Proyecto" Association="DPIModel.FK_CalcIncidenciaConjunta_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="CalcIncidenciaConjunta" EntitySet="CalcIncidenciaConjunta" />
+          </AssociationSet>
+          <AssociationSet Name="FK_IndicadoresRelMixtas_Proyecto" Association="DPIModel.FK_IndicadoresRelMixtas_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="IndicadoresRelMixtas" EntitySet="IndicadoresRelMixtas" />
+          </AssociationSet>
+          <AssociationSet Name="FK_IndicadoresTop20_Proyecto" Association="DPIModel.FK_IndicadoresTop20_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="IndicadoresTop20" EntitySet="IndicadoresTop20" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Parametros_Proyecto" Association="DPIModel.FK_Parametros_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Parametros" EntitySet="Parametros" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Pedido_Proyecto" Association="DPIModel.FK_Pedido_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="Pedido" EntitySet="Pedido" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RowData_Proyecto" Association="DPIModel.FK_RowData_Proyecto">
+            <End Role="Proyecto" EntitySet="Proyecto" />
+            <End Role="RowData" EntitySet="RowData" />
+          </AssociationSet>
+          </EntityContainer>
+        <EntityType Name="RowData">
+          <Key>
+            <PropertyRef Name="linea" />
+          </Key>
+          <Property Name="linea" Type="Int32" Nullable="false" />
+          <Property Name="pedido" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="codProd" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="cantidad" Type="Int32" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_RowData_Proyecto" FromRole="RowData" ToRole="Proyecto" />
+        </EntityType>
+        <EntityType Name="Articulo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="codigo" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="descripcion" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="peso" Type="Int32" Nullable="false" />
+          <Property Name="ventas" Type="Int32" Nullable="false" />
+          <Property Name="ordenes" Type="Int32" Nullable="false" />
+          <Property Name="ubicacion" Type="Int32" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="CalcIncidenciaConjunta" Relationship="DPIModel.FK_CalcIncidenciaConjunta_Articulo" FromRole="Articulo" ToRole="CalcIncidenciaConjunta" />
+          <NavigationProperty Name="Pedido" Relationship="DPIModel.FK_Pedido_Articulo" FromRole="Articulo" ToRole="Pedido" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_Articulo_Proyecto" FromRole="Articulo" ToRole="Proyecto" />
+        </EntityType>
+        <Association Name="FK_CalcIncidenciaConjunta_Articulo">
+          <End Type="DPIModel.Articulo" Role="Articulo" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="DPIModel.CalcIncidenciaConjunta" Role="CalcIncidenciaConjunta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Articulo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="CalcIncidenciaConjunta">
+              <PropertyRef Name="idArticuloA" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Pedido_Articulo">
+          <End Type="DPIModel.Articulo" Role="Articulo" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="DPIModel.Pedido" Role="Pedido" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Articulo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Pedido">
+              <PropertyRef Name="idArticulo" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="Parametros">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+          </Key>
+          <Property Name="porVentas" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="porPedidos" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="porPeso" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="porCoincidencia" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="nroSimulaciones" Type="Int32" Nullable="false" />
+          <Property Name="nroIndividuos" Type="Int32" Nullable="false" />
+          <Property Name="porAlmacen" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="valorRelFuerte" Type="Int32" Nullable="false" />
+          <Property Name="corrVentas" Type="Int32" Nullable="false" />
+          <Property Name="corrRelaciones" Type="Int32" Nullable="false" />
+          <Property Name="incluirSolInicial" Type="Boolean" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_Parametros_Proyecto" FromRole="Parametros" ToRole="Proyecto" />
+        </EntityType>
+        <EntityType Name="IndicadoresRelMixtas">
+          <Key>
+            <PropertyRef Name="idArticuloA" />
+            <PropertyRef Name="idArticuloB" />
+          </Key>
+          <Property Name="idArticuloA" Type="Int32" Nullable="false" />
+          <Property Name="descripcionA" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="idArticuloB" Type="Int32" Nullable="false" />
+          <Property Name="descripcionB" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="cantidad" Type="Int32" Nullable="false" />
+          <Property Name="distancia" Type="Int32" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_IndicadoresRelMixtas_Proyecto" FromRole="IndicadoresRelMixtas" ToRole="Proyecto" />
+        </EntityType>
+        <EntityType Name="IndicadoresTop20">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="descripcion" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="ventas" Type="Int32" Nullable="false" />
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Proyecto" Relationship="DPIModel.FK_IndicadoresTop20_Proyecto" FromRole="IndicadoresTop20" ToRole="Proyecto" />
+        </EntityType>
+        <EntityType Name="qRowData">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+            <PropertyRef Name="linea" />
+            <PropertyRef Name="pedido" />
+            <PropertyRef Name="codProd" />
+            <PropertyRef Name="fecha" />
+            <PropertyRef Name="cantidad" />
+          </Key>
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <Property Name="linea" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="pedido" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="codProd" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="cantidad" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="qArticulo">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+            <PropertyRef Name="id" />
+            <PropertyRef Name="codigo" />
+            <PropertyRef Name="descripcion" />
+            <PropertyRef Name="peso" />
+            <PropertyRef Name="ventas" />
+            <PropertyRef Name="ordenes" />
+            <PropertyRef Name="ubicacion" />
+          </Key>
+          <Property Name="idProyecto" Type="Int32" Nullable="false" />
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="codigo" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="descripcion" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="peso" Type="Int32" Nullable="false" />
+          <Property Name="ventas" Type="Int32" Nullable="false" />
+          <Property Name="ordenes" Type="Int32" Nullable="false" />
+          <Property Name="ubicacion" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Proyecto">
+          <Key>
+            <PropertyRef Name="idProyecto" />
+          </Key>
+          <Property Name="idProyecto" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="nombre" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="cliente" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="elaborado" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="aprobado" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="idUsuario" Type="String" Nullable="false" MaxLength="256" FixedLength="false" Unicode="true" />
+          <Property Name="actualizacionCompleta" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="Articulo" Relationship="DPIModel.FK_Articulo_Proyecto" FromRole="Proyecto" ToRole="Articulo" />
+          <NavigationProperty Name="CalcIncidenciaConjunta" Relationship="DPIModel.FK_CalcIncidenciaConjunta_Proyecto" FromRole="Proyecto" ToRole="CalcIncidenciaConjunta" />
+          <NavigationProperty Name="IndicadoresRelMixtas" Relationship="DPIModel.FK_IndicadoresRelMixtas_Proyecto" FromRole="Proyecto" ToRole="IndicadoresRelMixtas" />
+          <NavigationProperty Name="IndicadoresTop20" Relationship="DPIModel.FK_IndicadoresTop20_Proyecto" FromRole="Proyecto" ToRole="IndicadoresTop20" />
+          <NavigationProperty Name="Parametros" Relationship="DPIModel.FK_Parametros_Proyecto" FromRole="Proyecto" ToRole="Parametros" />
+          <NavigationProperty Name="Pedido" Relationship="DPIModel.FK_Pedido_Proyecto" FromRole="Proyecto" ToRole="Pedido" />
+          <NavigationProperty Name="RowData" Relationship="DPIModel.FK_RowData_Proyecto" FromRole="Proyecto" ToRole="RowData" />
+        </EntityType>
+        <Association Name="FK_Articulo_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="DPIModel.Articulo" Role="Articulo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Articulo">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CalcIncidenciaConjunta_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1" />
+          <End Type="DPIModel.CalcIncidenciaConjunta" Role="CalcIncidenciaConjunta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="CalcIncidenciaConjunta">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_IndicadoresRelMixtas_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1" />
+          <End Type="DPIModel.IndicadoresRelMixtas" Role="IndicadoresRelMixtas" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="IndicadoresRelMixtas">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_IndicadoresTop20_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1" />
+          <End Type="DPIModel.IndicadoresTop20" Role="IndicadoresTop20" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="IndicadoresTop20">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Parametros_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="DPIModel.Parametros" Role="Parametros" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Parametros">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Pedido_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1" />
+          <End Type="DPIModel.Pedido" Role="Pedido" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="Pedido">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RowData_Proyecto">
+          <End Type="DPIModel.Proyecto" Role="Proyecto" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="DPIModel.RowData" Role="RowData" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Proyecto">
+              <PropertyRef Name="idProyecto" />
+            </Principal>
+            <Dependent Role="RowData">
+              <PropertyRef Name="idProyecto" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="DPIModelStoreContainer" CdmEntityContainer="DPIEntities">
+          <EntitySetMapping Name="CalcIncidenciaConjunta">
+            <EntityTypeMapping TypeName="DPIModel.CalcIncidenciaConjunta">
+              <MappingFragment StoreEntitySet="CalcIncidenciaConjunta">
+                <ScalarProperty Name="idArticuloA" ColumnName="idArticuloA" />
+                <ScalarProperty Name="idArticuloB" ColumnName="idArticuloB" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Pedido">
+            <EntityTypeMapping TypeName="DPIModel.Pedido">
+              <MappingFragment StoreEntitySet="Pedido">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="codigo" ColumnName="codigo" />
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="idArticulo" ColumnName="idArticulo" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RowData">
+            <EntityTypeMapping TypeName="DPIModel.RowData">
+              <MappingFragment StoreEntitySet="RowData">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="codProd" ColumnName="codProd" />
+                <ScalarProperty Name="pedido" ColumnName="pedido" />
+                <ScalarProperty Name="linea" ColumnName="linea" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Articulo">
+            <EntityTypeMapping TypeName="DPIModel.Articulo">
+              <MappingFragment StoreEntitySet="Articulo">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="ubicacion" ColumnName="ubicacion" />
+                <ScalarProperty Name="ordenes" ColumnName="ordenes" />
+                <ScalarProperty Name="ventas" ColumnName="ventas" />
+                <ScalarProperty Name="peso" ColumnName="peso" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+                <ScalarProperty Name="codigo" ColumnName="codigo" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Parametros">
+            <EntityTypeMapping TypeName="DPIModel.Parametros">
+              <MappingFragment StoreEntitySet="Parametros">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="incluirSolInicial" ColumnName="incluirSolInicial" />
+                <ScalarProperty Name="corrRelaciones" ColumnName="corrRelaciones" />
+                <ScalarProperty Name="corrVentas" ColumnName="corrVentas" />
+                <ScalarProperty Name="valorRelFuerte" ColumnName="valorRelFuerte" />
+                <ScalarProperty Name="porAlmacen" ColumnName="porAlmacen" />
+                <ScalarProperty Name="nroIndividuos" ColumnName="nroIndividuos" />
+                <ScalarProperty Name="nroSimulaciones" ColumnName="nroSimulaciones" />
+                <ScalarProperty Name="porCoincidencia" ColumnName="porCoincidencia" />
+                <ScalarProperty Name="porPeso" ColumnName="porPeso" />
+                <ScalarProperty Name="porPedidos" ColumnName="porPedidos" />
+                <ScalarProperty Name="porVentas" ColumnName="porVentas" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="IndicadoresRelMixtas">
+            <EntityTypeMapping TypeName="DPIModel.IndicadoresRelMixtas">
+              <MappingFragment StoreEntitySet="IndicadoresRelMixtas">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="distancia" ColumnName="distancia" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="descripcionB" ColumnName="descripcionB" />
+                <ScalarProperty Name="idArticuloB" ColumnName="idArticuloB" />
+                <ScalarProperty Name="descripcionA" ColumnName="descripcionA" />
+                <ScalarProperty Name="idArticuloA" ColumnName="idArticuloA" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="IndicadoresTop20">
+            <EntityTypeMapping TypeName="DPIModel.IndicadoresTop20">
+              <MappingFragment StoreEntitySet="IndicadoresTop20">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="ventas" ColumnName="ventas" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="qRowData">
+            <EntityTypeMapping TypeName="DPIModel.qRowData">
+              <MappingFragment StoreEntitySet="qRowData">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="codProd" ColumnName="codProd" />
+                <ScalarProperty Name="pedido" ColumnName="pedido" />
+                <ScalarProperty Name="linea" ColumnName="linea" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="qArticulo">
+            <EntityTypeMapping TypeName="DPIModel.qArticulo">
+              <MappingFragment StoreEntitySet="qArticulo">
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+                <ScalarProperty Name="ubicacion" ColumnName="ubicacion" />
+                <ScalarProperty Name="ordenes" ColumnName="ordenes" />
+                <ScalarProperty Name="ventas" ColumnName="ventas" />
+                <ScalarProperty Name="peso" ColumnName="peso" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+                <ScalarProperty Name="codigo" ColumnName="codigo" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Proyecto">
+            <EntityTypeMapping TypeName="DPIModel.Proyecto">
+              <MappingFragment StoreEntitySet="Proyecto">
+                <ScalarProperty Name="actualizacionCompleta" ColumnName="actualizacionCompleta" />
+                <ScalarProperty Name="idUsuario" ColumnName="idUsuario" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="aprobado" ColumnName="aprobado" />
+                <ScalarProperty Name="elaborado" ColumnName="elaborado" />
+                <ScalarProperty Name="cliente" ColumnName="cliente" />
+                <ScalarProperty Name="nombre" ColumnName="nombre" />
+                <ScalarProperty Name="idProyecto" ColumnName="idProyecto" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

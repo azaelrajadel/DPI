@@ -1,0 +1,106 @@
+﻿
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPI - @ViewBag.Title</title>
+    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/fontawesome/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="~/Content/bootstrap4-toggle.js">
+
+    <link rel="icon" href="~/Content/Images/Logo.png" type="image/png" />
+
+    
+</head>
+<body>
+    @* Token antiforgery (CSRF) de la página: DPI-common.js lo envía en la cabecera de todas las peticiones AJAX. *@
+    <form id="formAntiForgeryDPI" action="#" method="post" style="display:none" aria-hidden="true">@Html.AntiForgeryToken()</form>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark nav-">
+        <button type="button" id="sidebarCollapse" class="btn btn-dark">
+            <i class="fa fa-toggle-off"></i>
+        </button>
+        <a href="~/DPI/Index" class="logo"><span><img src="~/Content/Images/Logo.png" style="width:50px;height:50px"></span> DPI<span class="lite"> Dimensia Posicionamiento Inteligente</span></a>
+
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Alternar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav ml-auto">
+                @* Ayuda de la pantalla actual (o el índice si no tiene página propia), en otra pestaña; también sin sesión. *@
+                <li class="nav-item">
+                    <a class="nav-link nav-link-top" href="@Url.Action("Pantalla", "Help", new { origen = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"] })" target="ayudaDPI" rel="noopener" title="Ayuda de esta pantalla">
+                        <i class="fas fa-question-circle"></i>
+                        Ayuda
+                    </a>
+                </li>
+                @Html.Partial("_LoginPartial")
+            </ul>
+        </div>
+    </nav>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div class="bg-light border-right" id="sidebar-wrapper">
+            @Html.Partial("_Menu")
+
+            <footer>
+                <p align="center" style="font-size:14px">
+                    &copy; @DateTime.Now.Year - DIMENSIA <br> Todos los derechos reservados.
+                </p>
+            </footer>
+        </div>
+        @*container body-content*@
+        <div id="page-content-wrapper" class="container-fluid">
+            @RenderBody()
+        </div>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/jquery-confirm")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/DPI")
+
+    <script src="~/Scripts/bootstrap4-toggle.min.js"></script>
+
+    @RenderSection("scripts", required: false)
+    <script>
+        $("#sidebarCollapse").click(function (e) {
+            e.preventDefault();
+            $("#wrapper").toggleClass("toggled");
+        });
+        $("[data-toggle='tooltip']").tooltip();
+        // Las opciones del menú se habilitan en el servidor (_Menu.cshtml) según Session["opMenu"].
+
+        //para validar valores float, acepta , como separador decimal
+        $.validator.methods.number = function (values, element) {
+            value = floatValue(value);
+            return this.optional(element) || !isNaN(value);
+        }
+
+        $.validator.methods.range = function (values, element, param) {
+            value = floatValue(value);
+            return this.optional(element) || (value >= param[0] && value <= param[1]);
+        }
+
+        function floatValue(value) {
+            return parseFloat(value.replace(",", "."));
+        }
+        //********************************
+    </script>
+
+    @if (ViewBag.parentMenu != "" || ViewBag.childMenu != "")
+    {
+        <script>
+            selectMenuItem("@ViewBag.parentMenu", "@ViewBag.childMenu");
+        </script>
+    }
+
+
+    @RenderSection("Styles", required: false)
+
+</body>
+</html> 

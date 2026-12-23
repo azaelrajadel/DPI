@@ -1,0 +1,250 @@
+﻿@model DPI.ViewModel.vRows
+
+@{
+    ViewBag.Title = "RowData de Pedidos";
+}
+
+<h2>RowData de Pedidos</h2>
+<hr />
+
+@using (Html.BeginForm("Importar", "RowData", FormMethod.Post, new { enctype = "multipart/form-data", id = "bdPedido" }))
+{
+    @Html.AntiForgeryToken()
+
+<div id="fileSelectionPanel" class="col-md-12">
+    <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+        <p>Seleccione el archivo que desea importar.</p>
+        <div>
+            @*<input type="file" name="file" id="file" class="inputfile-1" accept=".xls, .xlsx, .xlsm, .csv" hidden="hidden" required />*@
+            <input type="file" name="file" id="file" class="inputfile-1" accept=".csv" hidden="hidden" required />
+            <label for="file" class="btn btn-primary" id="importButton"><i class="fas fa-file-import"></i> <span>Importar Datos desde Archivo</span></label>
+        </div>
+    </div>
+
+        <table class="table table-striped">
+            <thead>
+                <tr align="center">
+                    <th>Item</th>
+                    <th>Fecha</th>
+                    <th>Pedido</th>
+                    <th>Código Producto</th>
+                    <th>Cantidad(Unds)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                @foreach (var item in Model.data)
+                {
+                    <tr align="center">
+                        <td>@Html.DisplayFor(modelItem => item.linea)</td>
+                        <td>@Html.DisplayFor(modelItem => item.fecha)</td>
+                        <td>@Html.DisplayFor(modelItem => item.pedido)</td>
+                        <td>@Html.DisplayFor(modelItem => item.codProd)</td>
+                        <td>@Html.DisplayFor(modelItem => item.cantidad)</td>
+                    </tr>
+                }
+
+                <tr align="center">
+                    <td>...</td>
+                    <td colspan="4"></td>
+                </tr>
+            </tbody>
+
+        </table>
+    
+        <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+            <p class="mb-0"><strong>Total de líneas:</strong> <span id="lineasCount">@Model.cantidadTotal.ToString("N0")</span></p>
+
+        </div>
+    </div>
+
+    <div class="alert alert-success justify-content-between align-items-center" role="alert" id="optimizationStatus" style="display:none;">
+        <h3>Estado de la Ejecución de la Importación</h3>
+        <p id="statusMessage"></p>
+        <div class="progress">
+            <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%; transition: width .25s linear;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+        </div>
+
+    </div>
+    }
+
+@section Styles {
+    <style type="text/css">
+        @@media (min-width: 768px) {
+            .equal-width-columns {
+                table-layout: fixed;
+                width: 100%;
+            }
+
+            .equal-width-columns th,
+            .equal-width-columns td {
+                width: 20%; /* 100% dividido por 5 columnas */
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+        }
+    </style>
+}
+
+    @section Scripts {
+        <script src="~/Scripts/DPI/jquery.custom-file-input.js"></script>
+
+        <script>
+        // Intervalo del sondeo del estado de la importación.
+        var INTERVALO_SONDEO_MS = 250;
+        // Al terminar, la barra se ve al 100 % este tiempo antes de ocultar el panel de progreso...
+        var TIEMPO_AL_100_MS = 700;
+        // ...y el panel queda a la vista al menos este tiempo desde que se mostró (aunque la importación sea instantánea).
+        var TIEMPO_MINIMO_VISIBLE_MS = 1000;
+        // Momento en que se mostró el panel de progreso.
+        var inicioPanel = 0;
+
+        window.onload = function () {
+
+            $('#importButton').on('click', function (e) {
+                e.preventDefault(); // Prevenir el comportamiento por defecto
+                e.stopPropagation(); // Detener la propagación del evento
+                // Resetear el valor del input de tipo file
+                $('#file').val('');
+                // Abrir el diálogo de selección de archivo
+                $('#file').trigger('click');
+            });
+
+            $('#file').on('change', function () {
+                if ($(this).val() != '') {
+                    // Ocultar el panel de selección del archivo
+                    $('#fileSelectionPanel').hide();
+
+                    // Mostrar el panel de progreso
+                    $('#statusMessage').text('Iniciando');
+                    mostrarProgreso(0);
+                    $('#optimizationStatus').show();
+                    inicioPanel = Date.now();
+
+                    // Iniciar el proceso de importación
+                    iniciarImportacion();
+                }
+            });
+        }
+
+        function checkStatus(importId) {
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetImportStatus", "RowData")',
+                data: { id: importId },
+                success: function (data) {
+                    if (data && data.Status === "Completado") {
+                        localStorage.removeItem('importId');
+                        terminarConExito(data);
+                    } else if (data && data.Status === "Cancelado") {
+                        // Como en el error: se deja de sondear y se vuelve a ofrecer la selección del archivo.
+                        localStorage.removeItem('importId');
+                        terminarConError('Importación cancelada.', 'Cancelado');
+                    } else if (!data || !data.Status || data.Status.indexOf('Error') === 0) {
+                        // Error de la importación: se deja de sondear.
+                        localStorage.removeItem('importId');
+                        terminarConError(data && data.Status ? data.Status : 'Error al obtener el estado de la importación.', 'Error');
+                    } else {
+                        // Progreso de la fase en curso (validando el archivo 0-40 %, importando 40-100 %).
+                        mostrarProgreso(data.Progress, data.Status);
+                        setTimeout(function () { checkStatus(importId); }, INTERVALO_SONDEO_MS);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error al obtener el estado de la importación:", status, error);
+                    localStorage.removeItem('importId');
+                    terminarConError(mensajeDeRespuesta(xhr.responseJSON, 'Error al obtener el estado de la importación.'), 'Error');
+                }
+            });
+        }
+
+        // Completado: la barra llega al 100 % y, pasado el tiempo mínimo, se oculta el panel y se muestra el resultado.
+        function terminarConExito(data) {
+            mostrarProgreso(100, 'Importación completada.');
+            setTimeout(function () {
+                $('#lineasCount').text(formatearEntero(data.TotalLineas));
+                updateTableData();
+                $('#fileSelectionPanel').show();
+                $('#optimizationStatus').hide();
+            }, esperaPanel());
+        }
+
+        // Error o cancelación, sin retardo: el mensaje queda en el panel de estado (como texto; la barra indica
+        // «Error» o «Cancelado»), se vuelve a ofrecer la selección del archivo y se muestra en la ventana de alerta.
+        function terminarConError(mensaje, textoBarra) {
+            $('#statusMessage').text(mensaje);
+            $('#progressBar').css('width', '0%').attr('aria-valuenow', 0).text(textoBarra);
+            $('#optimizationStatus').show();
+            $('#fileSelectionPanel').show();
+            // Ventana de alerta de la biblioteca: pinta HTML, así que el mensaje (cita valores del fichero) va escapado.
+            showAlert('error', 'Importación', escaparHtml(mensaje).replace(/\r?\n/g, '<br/>'), 'Aceptar');
+        }
+
+        // Espera antes de ocultar el panel: TIEMPO_AL_100_MS o lo que falte para TIEMPO_MINIMO_VISIBLE_MS desde que se mostró.
+        function esperaPanel() {
+            return Math.max(TIEMPO_AL_100_MS, TIEMPO_MINIMO_VISIBLE_MS - (Date.now() - inicioPanel));
+        }
+
+        // Progreso y texto de la fase que informa el servidor (como texto).
+        function mostrarProgreso(progreso, estado) {
+            progreso = progreso || 0;
+            $('#progressBar').css('width', progreso + '%').attr('aria-valuenow', progreso).text(progreso + '%');
+            if (estado) $('#statusMessage').text(estado);
+        }
+
+            function updateTableData() {
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetUpdatedTableData", "RowData")',
+                    success: function (data) {
+                        $('#tableBody').html(data);
+
+                        showAlert('info', 'Importación', 'El archivo se importó de manera exitosa', 'Aceptar');
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error al actualizar la tabla:", status, error);
+                    }
+                });
+            }
+
+        function iniciarImportacion() {
+            var formData = new FormData();
+            formData.append('file', document.getElementById('file').files[0]);
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("Importar", "RowData")',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    if (data && data.importId) {
+                        localStorage.setItem('importId', data.importId);
+                        checkStatus(data.importId);
+                    } else {
+                        // Mensaje del servidor (formato no soportado, proyecto ocupado...), como texto.
+                        mostrarErrorInicio(mensajeDeRespuesta(data, 'Error al iniciar la importación.'));
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error al iniciar la importación:", status, error);
+                    // P. ej. 403 «La sesión de seguridad ha caducado. Recargue la página.»
+                    mostrarErrorInicio(mensajeDeRespuesta(xhr.responseJSON, 'Error al iniciar la importación.'));
+                }
+            });
+        }
+
+        // Error al iniciar: se muestra en el panel de estado (.text, no HTML) y en la ventana de alerta, y se vuelve a
+        // ofrecer la selección del archivo.
+        function mostrarErrorInicio(mensaje) {
+            $('#statusMessage').text('Error: ' + mensaje);
+            $('#progressBar').css('width', '0%').attr('aria-valuenow', 0).text('Error');
+            $('#optimizationStatus').show();
+            $('#fileSelectionPanel').show();
+            // Ventana de alerta de la biblioteca: pinta HTML, así que el mensaje (cita valores del fichero) va escapado.
+            showAlert('error', 'Importación', escaparHtml(mensaje).replace(/\r?\n/g, '<br/>'), 'Aceptar');
+        }
+
+        </script>
+    }
+
+

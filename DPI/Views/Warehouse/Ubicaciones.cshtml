@@ -1,0 +1,157 @@
+﻿@model DPI.ViewModel.vResUbicacion
+@{
+    // Sin relaciones fuertes entre las referencias A y el resto (proyecto pequeño): distancias «-» y aviso en la tabla.
+    var hayRelaciones = Model.relacionesMixtas.Any();
+}
+
+<h2>Resultados de la Ubicación</h2>
+<br>
+
+@*@using (Html.BeginForm("UbicacionesXLS", "Warehouse", FormMethod.Post))
+    {*@
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <h5 class="card-header">Ubicación de Productos</h5>
+            <div class="card-body">
+                <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+                    <p class="mb-0"><strong>Cantidad Efectiva de Referencias A(20%):</strong> @Model.cantRefA.ToString("N0")</p>
+                    <a href="#" class="btn btn-primary" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Exportar a Excel
+                    </a>
+
+                </div>
+                <table class="table table-striped table-number">
+
+                    <thead>
+                        <tr>
+                            <th>
+                                @Html.ActionLink("Item", "Ubicaciones", new { sortOrder = ViewBag.ProductSortParm })
+                            </th>
+                            <th class="text-left">Descripción</th>
+                            <th>
+                                @Html.ActionLink("Ventas (unds)", "Ubicaciones", new { sortOrder = ViewBag.SalesSortParm })
+                            </th>
+                            <th>
+                                @Html.ActionLink("Pedidos (unds)", "Ubicaciones", new { sortOrder = ViewBag.OrdersSortParm })
+                            </th>
+                            <th>
+                                @Html.ActionLink("Peso (kg)", "Ubicaciones", new { sortOrder = ViewBag.WeightSortParm })
+                            </th>
+                            <th>
+                                @Html.ActionLink("Ubicación", "Ubicaciones", new { sortOrder = ViewBag.LocationSortParm })
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.articulos)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(modelItem => item.id)</td>
+                                <td class="text-left">@Html.DisplayFor(modelItem => item.descripcion)</td>
+                                <td>@Html.DisplayFor(modelItem => item.ventas)</td>
+                                <td>@Html.DisplayFor(modelItem => item.ordenes)</td>
+                                <td>@Html.DisplayFor(modelItem => item.peso)</td>
+                                <td>@Html.DisplayFor(modelItem => item.ubicacion)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <h5 class="card-header">Listado de Relaciones Fuertes entre Referencias A y Resto</h5>
+            <div class="card-body">
+                <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+                    <p class="mb-0"><strong>Distancia Menor:</strong> @(hayRelaciones ? Model.minCantidad.ToString("N0") : "-")</p>
+                    <p class="mb-0"><strong>Distancia Mayor:</strong> @(hayRelaciones ? Model.maxCantidad.ToString("N0") : "-")</p>
+                    <p class="mb-0"><strong>Distancia Promedio:</strong> @(hayRelaciones ? Model.avgCantidad.ToString("N0") : "-")</p>
+                </div>
+                <br>
+                <table class="table table-relacion table-striped">
+                    <thead>
+                        <tr align="center">
+                            <th>Item</th>
+                            <th class="text-left">Artículo Ref. A</th>
+                            <th class="text-left">Artículo Ref. No A</th>
+                            <th>Coincidencias</th>
+                            <th>Distancia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        @if (!hayRelaciones)
+                        {
+                            <tr><td colspan="5" align="center">No hay relaciones fuertes entre las referencias A y el resto.</td></tr>
+                        }
+                        @{
+                            var contador = 1; // Inicializamos el contador en 1
+                        }
+                        @foreach (var item in Model.relacionesMixtas)
+                        {
+                            <tr>
+                                <td align="center">
+                                    @contador <!-- Mostramos el valor del contador -->
+                                </td>
+                                <td align="left">
+                                    @Html.DisplayFor(modelItem => item.descripcionA)
+                                </td>
+                                <td align="left">
+                                    @Html.DisplayFor(modelItem => item.descripcionB)
+                                </td>
+                                <td align="center">
+                                    @item.cantidad.ToString("N0")
+                                </td>
+                                <td align="center">
+                                    @item.distancia.ToString("N0")
+                                </td>
+                            </tr>
+                            contador++; // Incrementamos el contador
+                        }
+                    </tbody>
+                </table>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportToExcel() {
+            $.ajax({
+                url: '@Url.Action("UbicacionesXLS", "Warehouse")', // Reemplaza con tu controlador real
+                type: 'GET',
+                xhrFields: {
+                    responseType: 'blob' // Necesario para manejar archivos binarios
+                },
+                success: function (data, status, xhr) {
+                    // Solo se guarda si el servidor ha devuelto de verdad un libro .xlsx (si no, el fichero no se abriría).
+                    var tipo = xhr.getResponseHeader('Content-Type') || '';
+                    if (tipo.indexOf('spreadsheetml') === -1 || !data || data.size === 0) {
+                        showAlert('error', 'Exportar a Excel', escaparHtml("Ocurrió un error al generar el archivo Excel."), 'Aceptar');
+                        return;
+                    }
+                    // Crear un enlace temporal para descargar el archivo
+                    var blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = 'Ubicaciones.xlsx'; // Nombre del archivo descargado
+                    link.click();
+
+                    // Limpiar recursos
+                    window.URL.revokeObjectURL(link.href);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error al exportar a Excel:", error);
+                    showAlert('error', 'Exportar a Excel', escaparHtml("Ocurrió un error al generar el archivo Excel."), 'Aceptar');
+                }
+            });
+        }
+
+    </script>
+}
+

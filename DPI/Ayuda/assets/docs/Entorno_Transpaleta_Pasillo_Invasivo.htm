@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <meta name="generator" content="Adobe RoboHelp 2019"/>
+  <title>Transpaleta Pasillo Invasivo</title>
+  <link rel="stylesheet" type="text/css" href="../css/default.css"/>
+<script type="text/javascript" language="JavaScript">//<![CDATA[function reDo() {  if (innerWidth != origWidth || innerHeight != origHeight)     location.reload();}if ((parseInt(navigator.appVersion) == 4) && (navigator.appName == "Netscape")) {	origWidth = innerWidth;	origHeight = innerHeight;	onresize = reDo;}onerror = null; //]]></script><style type="text/css">/*<![CDATA[*/
+<!--div.WebHelpPopupMenu { position:absolute;left:0px;top:0px;z-index:4;visibility:hidden; }p.WebHelpNavBar { text-align:right; }-->
+/*]]>*/</style><script type="text/javascript">//<![CDATA[
+  gRootRelPath = "../..";  gCommonRootRelPath = "../..";  gTopicId = "2.0_3";  
+//]]></script><meta charset="utf-8"/><script type="text/javascript" src="../../template/scripts/rh.min.js"></script>
+<script type="text/javascript" src="../../template/scripts/common.min.js"></script>
+<script type="text/javascript" src="../../template/scripts/topic.min.js"></script>
+<script type="text/javascript" src="../../template/scripts/topicwidgets.min.js"></script>
+<link rel="stylesheet" type="text/css" href="../../template/styles/topic.min.css"/>
+</head>
+<body>
+  <h1 data-condition="-">Transpaleta Pasillo Invasivo</h1>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;">En esta pantalla del programa se deben introducir las dimensiones de la carga que será movida por la carretilla y otras dimensiones relacionadas con la seguridad de los movimientos.</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Frente destino bruto:</span> Es el ancho de entrada total, o sea, por donde debe de entrar a un hueco concreto. Está compuesto por el frente neto a ocupar por la carga y las tolerancias I/D. Si colocamos palets de frente de 1200 en una estantería de 2.700 de frente y de fondo 800, el valor por defecto es 1400 (1200+100+100 o 2700-1200-100); en ese caso entrarían dos palets/módulo</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tipología del medio de contención:</span> Es el tipo de medio de contención utilizado: palet, contenedor, cubeta. etc.</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Frente del EC:</span> Es la dimensión del medio de contención o unidad de carga, vista desde la posición del conductor y suponiendo que la va a stockar en un rack</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Fondo del EC:</span> Es la dimensión del fondo del medio de contención o unidad de carga, visto desde la posición del conductor y suponiendo que la va a stockar en un rack</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Peso del palet cargado:</span> Es el peso del palet cargado. Este valor se utiliza para el algoritmo de cálculo del espacio que necesita el operario en el giro</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">El palet se puede acoplar al talón de la horquilla:</span> Se trata de saber si las palas pueden meterse hasta el fondo o no, es decir, si pueden atravesar o no la totalidad del palet. En un europeo, si se meten las palas por el frente de 800 o en un americano por el frente de 1000, siempre se pueden meter pues no tiene ningún impedimento. Si por el contrario, se meten por el lado de 1200, no se pueden introducir hasta el fondo (cuando las horquillas son de 1150 o de 1200) porque cuando se levanten van a romper las tablas traseras. Cuando esto sucede, es preciso no introducir una parte de las horquillas que es lo que se denomina &quot;tolerancia antirotura&quot; o bien poner palas de 800 o menos y entonces el palet sí se acopla al talón de la horquilla.</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Margen de seguridad antirotura:</span> Es el margen que se da al operario cuando no alcanza a introducir las horquillas hasta el final. Si se ha contestado -S- a la variable El palet se puede acoplar al talón de la horquilla, esta variable no existe</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia antirotura:</span> Es la parte de la horquilla que no se ha podido introducir y por lo tanto es la longitud que hay que añadir a la carga manejada para calcular la variable Fondo del palet manejado equivalente. Si ha contestado -S- a la variable El palet se puede acoplar al talón de la horquilla, esta variable no existe</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Fondo del palet manejado equivalente:</span> Es el fondo del palet que se debe considerar cuando hay que calcular el giro en el caso de que se haya contestado -N- en la variable El palet se puede acoplar al talón de la horquilla. Si se ha contestado -S-, esta variable no existe</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia lateral en zona de carga de baterías (I+D):</span> Es el espacio suma que hay que dejar entre dos máquinas en posición de carga o entre una máquina y la pared y la otra máquina. La cota es la suma de las dos cantidades, es decir I+D</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">El palet se coloca en expedición con el frente del EC más ancho:</span> Se trata de saber si la implantación que se realiza en los muelles, se hace o no estibando el frente del palet por su dimensión más grande</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia lateral entre palets en expedición:</span> Es la tolerancia que hay que mantener entre dos hileras de palets</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight: bold; font-size: 20px;">Para definir las tolerancias de circulación</span></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia de circulación:</span> Es el valor de holgura de pasillo mínima que hay que tener en consideración. Si nos regimos por la UNE 15620, el valor mínimo es 200 mm de acuerdo con el apartado 5.4.4.1. Como puede no tratarse en una instalación de racks, esta norma puede estar inoperativa por lo que el especificador la podría reducir, pero en la conducción hacia adelante no es probable que la transpaleta sea manejable</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancias laterales (I/D) en el punto destino (punto de entrada al nicho):</span> Son las tolerancias laterales en el punto de destino. Es un valor estimado por el usuario que se suma una vez a la izquierda y otro a la derecha.</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Frente de destino neto:</span> Es el frente de entrada neto que proviene de restarle la suma de las tolerancias laterales al valor de la variable Frente destino bruto</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia por el peso de la carga:</span> Es un valor calculado por un algoritmo del programa en función del peso que debe manejar el operario. Si la transpaleta es eléctrica, el valor debe ser cero y en ese caso se debe poner -0- en la variable Peso del palet cargado</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia por el uso de la barra timón:</span> Este valor es una estimación del usuario y pretende significar el espacio que ocupa la barra timón cuando la maneja el hombre. El valor por defecto es de 100 mm.<br/>
+        Seguramente se requiere algo más de espacio, pero como también existen las tolerancias de circulación, estas también son aprovechadas por el timón como sucede con el espacio que ocupa el hombre. En definitiva, existe una tolerancia &quot;compartida&quot; entre circulación, timón y operario.</span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"></span></span></p>
+  <p data-condition="-"><span style="line-height:1.5;"><span style="text-align:justify;"><span style="font-weight:bold;">Tolerancia por ir el hombre a pie:</span> Este valor es una estimación de usuario. El valor por defecto es de 150 mm pero podría disminuir hasta 125 o subirlo hasta 175.<br/>
+        Seguramente se requiere algo más de espacio, pero como también existen las tolerancias de circulación, estas también son aprovechadas por el operario como sucede con el espacio que ocupa el timón. En definitiva, existe una tolerancia &quot;compartida&quot; entre circulación, timón y operario.</span></span></p>
+
+</body></html>

@@ -1,0 +1,74 @@
+﻿@{
+    ViewBag.Title = "Algoritmo de Ubicación";
+}
+<h2>Algoritmo de Ubicación</h2>
+<hr />
+
+<h3>Para qué sirve</h3>
+<p>
+    Ejecuta el cálculo que asigna una <strong>ubicación (posición) a cada artículo</strong> del proyecto teniendo en cuenta
+    sus ventas, sus pedidos, su peso y las relaciones fuertes entre artículos, según los
+    <a href="@Url.Action("Parametros", "Help")">parámetros</a> guardados. El algoritmo va probando y mejorando colocaciones
+    durante el número de generaciones indicado y se queda con la mejor que encuentra.
+    Menú: <em>Algoritmo de Ubicación</em>.
+</p>
+
+<h3>Requisitos</h3>
+<ul>
+    <li>Un proyecto abierto con la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a> terminada (si no, la opción está en gris).</li>
+    <li>Los <a href="@Url.Action("Parametros", "Help")">parámetros</a> revisados. Esta pantalla no pide datos: usa los últimos parámetros guardados.</li>
+</ul>
+
+<h3>Cómo se ejecuta</h3>
+<ol>
+    <li>La pantalla muestra «El algoritmo no se está ejecutando. Para una nueva ejecución presione el botón.». Pulse <strong><i class="fas fa-play" aria-hidden="true"></i> Iniciar Ejecución</strong>.</li>
+    <li>Aparece el panel <em>Estado de la Ejecución del Algoritmo de Ubicación</em> con el estado, una barra de progreso y la mejor solución encontrada hasta el momento.</li>
+    <li>Al terminar, el programa guarda la solución («Estado: Guardando Solución en la Base de Datos: <em>N</em>% completado») y le lleva automáticamente a <a href="@Url.Action("Resultados", "Help")">Resultado de Ubicaciones</a>.</li>
+</ol>
+
+<h3>Qué muestra durante la ejecución</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Elemento</th><th scope="col">Qué significa</th></tr></thead>
+    <tbody>
+        <tr><td>Estado: En progreso: <em>N</em>% completado | Generación: <em>n</em></td><td>Porcentaje del trabajo hecho y número de la generación (ciclo de búsqueda) en curso, sobre el total del parámetro <em>Número de Generaciones</em>.</td></tr>
+        <tr><td>Estado: Pausado <em>N</em>% completado</td><td>La ejecución está en pausa.</td></tr>
+        <tr><td>Estado: Guardando Solución en la Base de Datos: <em>N</em>% completado</td><td>El cálculo ha terminado y se está guardando el resultado.</td></tr>
+        <tr><td>Barra de progreso</td><td>El mismo porcentaje, de forma gráfica.</td></tr>
+        <tr><td>Tabla «Pos 1», «Pos 2», …</td><td>La mejor colocación encontrada hasta ese momento: en cada posición, la descripción del artículo que ocupa esa posición (pase el ratón por encima para leerla entera). Se actualiza mientras el algoritmo avanza.</td></tr>
+    </tbody>
+</table>
+
+<h3>Botones</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Botón</th><th scope="col">Qué hace</th></tr></thead>
+    <tbody>
+        <tr><td><i class="fas fa-play" aria-hidden="true"></i> Iniciar Ejecución</td><td>Empieza una ejecución nueva con los parámetros guardados.</td></tr>
+        <tr><td><i class="fas fa-pause" aria-hidden="true"></i> Pausar Ejecución</td><td>Detiene temporalmente el cálculo sin perder lo hecho.</td></tr>
+        <tr><td><i class="fas fa-play" aria-hidden="true"></i> Continuar Ejecución</td><td>Reanuda una ejecución en pausa.</td></tr>
+        <tr><td><i class="fa fa-stop" aria-hidden="true"></i> Detener Ejecución</td><td>Termina la ejecución antes de tiempo. Pide confirmación («Esta acción detendrá el proceso de ejecución. Desea Continuar?») y el botón pasa a «Deteniendo...». El programa guarda la mejor colocación encontrada hasta ese momento y muestra los resultados.</td></tr>
+    </tbody>
+</table>
+
+<h3>Cuánto tarda y qué pasa si cierro la página</h3>
+<ul>
+    <li>El tiempo depende del número de artículos y de los parámetros <em>Número de Individuos en la Población</em> y <em>Número de Generaciones</em>: con los valores por defecto y muchos artículos puede tardar bastante tiempo. Para una prueba rápida reduzca el número de generaciones.</li>
+    <li>La ejecución se hace en el servidor: <strong>continúa aunque cierre la página</strong> o el navegador. Al volver a <em>Algoritmo de Ubicación</em> la pantalla retoma el seguimiento.</li>
+    <li>Mientras se ejecuta, el proyecto tiene un proceso en curso: no se puede reimportar, copiar ni eliminar.</li>
+    <li>El servidor admite un número limitado de ejecuciones simultáneas (de todos los usuarios). Si está completo verá «Servidor ocupado, vuelva a intentarlo».</li>
+</ul>
+
+<h3>Mensajes</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Mensaje</th><th scope="col">Qué significa y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Optimización iniciada.</td><td>La ejecución ha empezado.</td></tr>
+        <tr><td>Error: Servidor ocupado, vuelva a intentarlo</td><td>Se ha alcanzado el máximo de ejecuciones simultáneas del servidor. Espere unos minutos y vuelva a pulsar <em>Iniciar Ejecución</em>.</td></tr>
+        <tr><td>Error: Ya hay una optimización en curso. Por favor, espere a que termine.</td><td>Este proyecto ya está ejecutando el algoritmo (quizá desde otra pestaña o por un compañero). Recargue la página para ver su estado.</td></tr>
+        <tr><td>Error: El proyecto tiene un proceso en curso.</td><td>Hay una importación en marcha en el proyecto. Espere a que termine.</td></tr>
+        <tr><td>El proceso pertenece a otro proyecto o ya no existe. Recargue la pagina.</td><td>Ha cambiado de proyecto en otra pestaña o la ejecución ya terminó. Recargue la página.</td></tr>
+        <tr><td>Error al obtener el estado de la optimización.</td><td>Fallo de comunicación con el servidor. Recargue la página: la ejecución sigue en el servidor.</td></tr>
+        <tr><td>Error al detener la ejecución del algoritmo genético.</td><td>No se pudo detener. Recargue la página y vuelva a intentarlo.</td></tr>
+        <tr><td>Error al pausar la optimización. Recargue la página.</td><td>No se pudo pausar. Recargue la página y vuelva a intentarlo.</td></tr>
+        <tr><td>Error al reanudar la optimización. Recargue la página.</td><td>No se pudo reanudar. Recargue la página y vuelva a pulsar <em>Continuar Ejecución</em>.</td></tr>
+    </tbody>
+</table>

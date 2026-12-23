@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "Configuración de Parámetros";
+}
+<h2>Configuración de Parámetros</h2>
+<hr />
+
+<p>
+    La pantalla <em>Parámetros del Sistema</em> recoge los valores con los que el programa calcula las relaciones fuertes y
+    las ubicaciones del proyecto abierto. Cada proyecto tiene sus propios parámetros; un proyecto nuevo empieza con los
+    valores por defecto. Menú: <em>Configuración de Parámetros</em> (requiere un proyecto abierto).
+</p>
+<div class="alert alert-info">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    <strong>Recomendación general:</strong> los valores por defecto son adecuados para la mayoría de los almacenes.
+    Si no tiene un motivo concreto, <strong>mantenga los valores por defecto</strong> y consulte con soporte antes de
+    cambiar los parámetros del algoritmo.
+</div>
+
+<h3>Cómo se usa</h3>
+<ol>
+    <li>Cambie los valores que necesite. Los decimales se escriben con coma (por ejemplo, <code>0,40</code>).</li>
+    <li>Pulse <strong><i class="fa fa-save" aria-hidden="true"></i> Aceptar</strong>.</li>
+    <li>Si todo es correcto verá «Se han actualizado los Parámetros del Sistema.». Si algún valor está fuera de rango verá
+        «Existen valores erróneos, por favor, rectifíquelos» y, bajo cada campo erróneo, el motivo.</li>
+</ol>
+<p>
+    Los parámetros se pueden cambiar en cualquier momento antes de ejecutar el <a href="@Url.Action("Algoritmo", "Help")">algoritmo de ubicación</a>,
+    que siempre usa los últimos valores guardados. Al guardar, el programa vuelve a determinar las relaciones fuertes con el
+    nuevo <em>Indicador Establecido para Relaciones Fuertes</em> (se ve en <a href="@Url.Action("DatosCalculados", "Help")">Datos Calculados</a>).
+    Si cambia los parámetros después de ejecutar el algoritmo, vuelva a ejecutarlo para que los resultados los reflejen.
+</p>
+
+<h3>Los parámetros</h3>
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr><th scope="col">Etiqueta en pantalla</th><th scope="col">Grupo</th><th scope="col">Qué representa</th><th scope="col">Unidad</th><th scope="col">Rango admitido</th><th scope="col">Por defecto</th><th scope="col">Recomendación</th></tr>
+    </thead>
+    <tbody>
+        <tr id="indicador">
+            <td><strong>Indicador Establecido para Relaciones Fuertes</strong></td>
+            <td>Matriz de Relación entre Artículos</td>
+            <td>Grado de exigencia para considerar <em>fuerte</em> la relación entre dos artículos (que se piden juntos con mucha frecuencia).</td>
+            <td>%</td><td>0 a 100</td><td>99,70</td>
+            <td>Mantenga el valor por defecto salvo indicación de soporte. Si quiere ver más o menos relaciones fuertes, ajústelo poco a poco y compruebe el efecto en <em>Datos Significativos</em>.</td>
+        </tr>
+        <tr id="individuos">
+            <td><strong>Número de Individuos en la Población</strong></td>
+            <td>Parámetros del Algoritmo Genético</td>
+            <td>Cuántas soluciones de colocación distintas maneja el algoritmo a la vez en cada ciclo de búsqueda.</td>
+            <td>unds</td><td>Entero de 1 a 100.000</td><td>1.000</td>
+            <td>Mantenga el valor por defecto salvo indicación de soporte. Valores más altos alargan la ejecución.</td>
+        </tr>
+        <tr id="generaciones">
+            <td><strong>Número de Generaciones</strong></td>
+            <td>Parámetros del Algoritmo Genético</td>
+            <td>Cuántos ciclos de búsqueda y mejora hace el algoritmo antes de terminar. Es lo que mide el contador «Generación» de la pantalla del algoritmo.</td>
+            <td>unds</td><td>Entero de 1 a 100.000.000</td><td>1.000.000</td>
+            <td>Más generaciones = más tiempo de cálculo y más oportunidades de mejorar el resultado. Puede reducirlo para hacer pruebas rápidas.</td>
+        </tr>
+        <tr id="solucion-inicial">
+            <td><strong>Incluir Solución Inicial</strong></td>
+            <td>Parámetros del Algoritmo Genético</td>
+            <td>Indica si el algoritmo parte también de una solución inicial preparada por el programa.</td>
+            <td>Casilla</td><td>Marcada / sin marcar</td><td>Marcada</td>
+            <td>Mantenga la casilla marcada salvo indicación de soporte.</td>
+        </tr>
+        <tr id="influencia-unidades">
+            <td><strong>Influencia de las Unidades Picadas</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Importancia que se da a las <strong>unidades picadas</strong> (unidades vendidas) de cada artículo, de 0 a 1.</td>
+            <td>/1 (fracción de 1)</td><td>0 a 1</td><td>0,40</td>
+            <td rowspan="3">La suma de las tres influencias no puede pasar de 1. Mantenga los valores por defecto salvo que el estudio lo requiera.</td>
+        </tr>
+        <tr id="influencia-lineas">
+            <td><strong>Influencia de las Líneas de Pedido</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Importancia que se da a las <strong>líneas de pedido</strong> de cada artículo, de 0 a 1.</td>
+            <td>/1</td><td>0 a 1</td><td>0,60</td>
+        </tr>
+        <tr id="influencia-peso">
+            <td><strong>Influencia del Peso</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Importancia que se da al <strong>peso</strong> de los artículos, de 0 a 1.</td>
+            <td>/1</td><td>0 a 1</td><td>0,00</td>
+        </tr>
+        <tr id="parte-almacen">
+            <td><strong>Parte del Almacén a Evaluar</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Qué parte del almacén (en %) se tiene en cuenta. 100 % = todo el almacén.</td>
+            <td>%</td><td>0 a 100</td><td>100,00</td>
+            <td>Mantenga el valor por defecto salvo indicación de soporte.</td>
+        </tr>
+        <tr id="divisor-ventas">
+            <td><strong>Divisor Corrector de las Ventas</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Valor de ajuste interno de cómo se valoran las ventas.</td>
+            <td>unds</td><td>Entero de 1 a 1.000</td><td>30</td>
+            <td>Mantenga el valor por defecto salvo indicación de soporte.</td>
+        </tr>
+        <tr id="divisor-relaciones">
+            <td><strong>Divisor Corrector de las Relaciones</strong></td>
+            <td>Función de Evaluación</td>
+            <td>Valor de ajuste interno de cómo se valoran las relaciones entre artículos.</td>
+            <td>unds</td><td>Entero de 1 a 1.000</td><td>100</td>
+            <td>Mantenga el valor por defecto salvo indicación de soporte.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Restricciones</h3>
+<ul>
+    <li>La suma de <em>Influencia de las Unidades Picadas</em> + <em>Influencia de las Líneas de Pedido</em> + <em>Influencia del Peso</em> tiene que ser <strong>menor o igual que 1</strong>. Si no: «Sumatoria de Factores de Influencia: El valor tiene que ser menor o igual que 1».</li>
+    <li>Los valores con decimales (influencias y porcentajes) no pueden ser negativos ni superar su máximo.</li>
+    <li>Los valores enteros (individuos, generaciones y divisores) tienen que ser mayores que 0 y no superar su máximo.</li>
+    <li>El <strong>Valor de Relación Fuerte</strong> no aparece en esta pantalla ni se puede modificar: lo calcula el programa al guardar los parámetros y se consulta en <a href="@Url.Action("DatosCalculados", "Help")">Datos Calculados</a>.</li>
+</ul>
+
+<h3>Mensajes de validación</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Mensaje (con la etiqueta del campo delante)</th><th scope="col">Qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td><em>Etiqueta</em>: El valor tiene que ser mayor que 0</td><td>Escriba un valor positivo (en las influencias y porcentajes también se admite 0).</td></tr>
+        <tr><td><em>Etiqueta</em>: El valor tiene que ser menor o igual que <em>máximo</em></td><td>Reduzca el valor al máximo indicado.</td></tr>
+        <tr><td><em>Etiqueta</em>: La cantidad de dígitos tiene que ser menor o igual que <em>N</em></td><td>El número tiene demasiadas cifras; redúzcalo.</td></tr>
+        <tr><td>Sumatoria de Factores de Influencia: El valor tiene que ser menor o igual que 1</td><td>Reduzca alguna de las tres influencias.</td></tr>
+        <tr><td>Existen valores erróneos, por favor, rectifíquelos</td><td>Hay al menos un campo con error: revise los mensajes en rojo.</td></tr>
+        <tr><td>Ocurrió un error al guardar los parámetros. Inténtelo de nuevo.</td><td>Error al guardar (los parámetros anteriores se mantienen). Recargue la página e inténtelo de nuevo; si persiste, contacte con soporte.</td></tr>
+    </tbody>
+</table>

@@ -1,0 +1,96 @@
+﻿@{
+    ViewBag.Title = "Glosario de variables";
+}
+<h2>Glosario de variables</h2>
+<hr />
+
+<p>
+    Definición de todos los datos y términos que se usan en DPI, ordenados alfabéticamente. Las definiciones explican
+    <strong>qué representa</strong> cada dato para el usuario. Para la estructura de los ficheros consulte
+    <a href="@Url.Action("Importacion", "Help")">Estructura de los ficheros que se importan</a>, y para los valores
+    admitidos de los parámetros, <a href="@Url.Action("Parametros", "Help")">Configuración de Parámetros</a>.
+</p>
+<p>
+    Atajos: <a href="#fichero">datos de los ficheros</a> ·
+    <a href="#glosario">glosario completo</a>
+</p>
+
+<h3 id="fichero">Datos de los ficheros que se importan</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Fichero</th><th scope="col">Columna</th><th scope="col">Qué representa</th><th scope="col">Tipo</th><th scope="col">Se ve en pantalla como</th></tr></thead>
+    <tbody>
+        <tr><td rowspan="3">Maestro (Excel)</td><td><code>CodProd</code></td><td>Código único del artículo.</td><td>Texto, máx. 50 caracteres</td><td>Código</td></tr>
+        <tr><td><code>Descripcion</code></td><td>Nombre o descripción del artículo.</td><td>Texto, máx. 100</td><td>Descripción</td></tr>
+        <tr><td><code>Peso</code></td><td>Peso del artículo.</td><td>Número entero</td><td>Peso(kg) / Peso (kg)</td></tr>
+        <tr><td rowspan="4">RowData (CSV)</td><td>1ª <code>Dia pedido</code></td><td>Fecha del pedido.</td><td>Fecha dd/mm/aaaa</td><td>Fecha</td></tr>
+        <tr><td>2ª <code>Pedido</code></td><td>Número o código del pedido.</td><td>Texto, máx. 50</td><td>Pedido</td></tr>
+        <tr><td>3ª <code>CodProd</code></td><td>Código del artículo pedido (el mismo del maestro).</td><td>Texto, máx. 50</td><td>Código Producto</td></tr>
+        <tr><td>4ª <code>Unidades</code></td><td>Unidades del artículo en esa línea del pedido.</td><td>Número entero</td><td>Cantidad(Unds)</td></tr>
+    </tbody>
+</table>
+
+<h3 id="glosario">Glosario completo</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:22%">Término</th><th scope="col">Definición</th><th scope="col" style="width:24%">Dónde aparece</th></tr></thead>
+    <tbody>
+        <tr><td><strong>/1</strong></td><td>Unidad de las influencias: fracción de 1 (de 0 a 1; por ejemplo 0,40).</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Aprobado por</strong></td><td>Persona que aprueba el estudio. Opcional, máximo 50 caracteres.</td><td>Proyectos; datos generales del proyecto</td></tr>
+        <tr><td><strong>Artículo</strong></td><td>Cada producto distinto del almacén (cada fila del maestro). Se identifica por su código.</td><td>Todo el programa</td></tr>
+        <tr><td><strong>Artículo Ref. A</strong></td><td>En una relación fuerte, el artículo que es referencia A (se muestra su descripción).</td><td>Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Artículo Ref. No A</strong></td><td>En una relación fuerte, el otro artículo, que no es referencia A.</td><td>Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Cantidad Efectiva de Referencias A(20%)</strong></td><td>Número de artículos que forman el grupo de referencias A del proyecto.</td><td>Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Cantidad(Unds)</strong></td><td>Unidades de una línea del RowData (columna <code>Unidades</code> del fichero).</td><td>RowData de Pedidos</td></tr>
+        <tr><td><strong>Cliente</strong></td><td>Cliente o almacén para el que se hace el estudio. Obligatorio, máximo 50 caracteres.</td><td>Proyectos; datos generales del proyecto</td></tr>
+        <tr><td><strong>Código</strong></td><td>Código del artículo (columna <code>CodProd</code> del maestro).</td><td>Maestro de Artículos; Total de Ventas y Pedidos por Artículos</td></tr>
+        <tr><td><strong>Código Producto</strong></td><td>Código del artículo en una línea del RowData (3ª columna del fichero).</td><td>RowData de Pedidos</td></tr>
+        <tr><td><strong>CodProd</strong></td><td>Columna del código de artículo en los dos ficheros. Es el dato que une el maestro y el RowData: debe escribirse igual en ambos.</td><td>Ficheros de maestro y RowData</td></tr>
+        <tr><td><strong>Coincidencias</strong></td><td>Número de pedidos en los que dos artículos aparecen juntos. Cuantas más coincidencias, más relacionados están.</td><td>Matriz de Coincidencia; Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Datos calculados</strong></td><td>Todo lo que obtiene el programa a partir de los ficheros (ventas, pedidos, coincidencias, referencias A, relaciones fuertes y ubicaciones). Se borran al volver a importar el maestro o el RowData.</td><td>Menú Datos Calculados; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Datos Significativos</strong></td><td>Pantalla que resume los artículos de mayores ventas (referencias A) y las relaciones fuertes entre referencias A y el resto.</td><td>Menú Datos Calculados</td></tr>
+        <tr><td><strong>Descripcion / Descripción</strong></td><td>Nombre del artículo. En el fichero del maestro la cabecera puede escribirse con o sin tilde (<code>Descripcion</code> o <code>Descripción</code>). Obligatoria, máximo 100 caracteres.</td><td>Maestro; pantallas de datos y resultados</td></tr>
+        <tr><td><strong>Dia pedido</strong></td><td>Cabecera recomendada de la 1ª columna del RowData: fecha del pedido (dd/mm/aaaa).</td><td>Fichero RowData</td></tr>
+        <tr><td><strong>Distancia</strong></td><td>Separación, en número de posiciones, entre las ubicaciones asignadas a los dos artículos de una relación fuerte.</td><td>Resultado de Ubicaciones; Excel exportado</td></tr>
+        <tr><td><strong>Distancia Menor / Mayor / Promedio</strong></td><td>La menor, la mayor y la media de las distancias de todas las relaciones fuertes del listado.</td><td>Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Divisor Corrector de las Relaciones</strong></td><td>Parámetro de ajuste de la valoración de las relaciones. Ver <a href="@Url.Action("Parametros", "Help")#divisor-relaciones">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Divisor Corrector de las Ventas</strong></td><td>Parámetro de ajuste de la valoración de las ventas. Ver <a href="@Url.Action("Parametros", "Help")#divisor-ventas">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Elaborado por</strong></td><td>Autor del estudio. Opcional, máximo 50 caracteres.</td><td>Proyectos; datos generales del proyecto</td></tr>
+        <tr><td><strong>Excel exportado (Ubicaciones.xlsx)</strong></td><td>Fichero que descarga <em>Exportar a Excel</em>. Columnas A a F: código, descripción, ventas, pedidos, peso y ubicación de todos los artículos del proyecto. Columnas I a L: artículo referencia A, artículo no A, coincidencias y distancia de cada relación fuerte, de mayor a menor número de coincidencias.</td><td>Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Fecha (del pedido)</strong></td><td>Día en que se hizo el pedido (1ª columna del RowData).</td><td>RowData de Pedidos</td></tr>
+        <tr><td><strong>Fecha (del proyecto)</strong></td><td>Fecha de creación del proyecto; la pone el programa.</td><td>Proyectos</td></tr>
+        <tr><td><strong>Generación</strong></td><td>Cada ciclo de búsqueda y mejora del algoritmo. El contador indica por cuál va.</td><td>Algoritmo de Ubicación</td></tr>
+        <tr><td><strong>Incluir Solución Inicial</strong></td><td>Casilla que indica si el algoritmo parte también de una solución inicial preparada por el programa. Ver <a href="@Url.Action("Parametros", "Help")#solucion-inicial">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Indicador Establecido para Relaciones Fuertes</strong></td><td>Porcentaje que fija el grado de exigencia para considerar fuerte una relación entre dos artículos. Ver <a href="@Url.Action("Parametros", "Help")#indicador">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Índice Porcentual Establecido</strong></td><td>El valor del Indicador Establecido para Relaciones Fuertes con el que se han obtenido las relaciones fuertes que se muestran.</td><td>Matriz de Coincidencia; Datos Significativos</td></tr>
+        <tr><td><strong>Influencia de las Líneas de Pedido</strong></td><td>Importancia que se da a las líneas de pedido de cada artículo (de 0 a 1). Ver <a href="@Url.Action("Parametros", "Help")#influencia-lineas">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Influencia de las Unidades Picadas</strong></td><td>Importancia que se da a las unidades picadas de cada artículo (de 0 a 1). Ver <a href="@Url.Action("Parametros", "Help")#influencia-unidades">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Influencia del Peso</strong></td><td>Importancia que se da al peso de los artículos (de 0 a 1). Ver <a href="@Url.Action("Parametros", "Help")#influencia-peso">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Item</strong></td><td>Número de orden o identificador que asigna el programa a cada fila (artículo, línea de pedido, relación o tarea). No viene de los ficheros.</td><td>Casi todas las tablas</td></tr>
+        <tr><td><strong>Línea de pedido</strong></td><td>Cada artículo dentro de un pedido: en el RowData, cada línea del fichero (fecha, pedido, código y unidades).</td><td>RowData de Pedidos; Configuración de Parámetros</td></tr>
+        <tr><td><strong>Maestro de artículos</strong></td><td>Lista de todos los artículos del almacén con código, descripción y peso. Se importa desde Excel.</td><td>1. Maestro de Artículos</td></tr>
+        <tr><td><strong>Matriz de Coincidencia</strong></td><td>Tabla de doble entrada con las coincidencias entre cada pareja de artículos; resalta las relaciones fuertes.</td><td>Matriz de Relaciones entre Artículos</td></tr>
+        <tr><td><strong>Nombre</strong></td><td>Nombre del proyecto. Obligatorio, máximo 50 caracteres.</td><td>Proyectos; datos generales del proyecto</td></tr>
+        <tr><td><strong>Número de Generaciones</strong></td><td>Cuántos ciclos de búsqueda hace el algoritmo. Ver <a href="@Url.Action("Parametros", "Help")#generaciones">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Número de Individuos en la Población</strong></td><td>Cuántas soluciones distintas maneja el algoritmo a la vez. Ver <a href="@Url.Action("Parametros", "Help")#individuos">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Parte del Almacén a Evaluar</strong></td><td>Qué parte del almacén (en %) se tiene en cuenta (100 % = todo el almacén). Ver <a href="@Url.Action("Parametros", "Help")#parte-almacen">Parámetros</a>.</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Pedido</strong></td><td>Número o código que identifica un pedido de cliente (2ª columna del RowData, máximo 50 caracteres). Un pedido tiene una línea por cada artículo distinto.</td><td>RowData de Pedidos</td></tr>
+        <tr><td><strong>Pedidos(unds) / Pedidos (unds)</strong></td><td>Número de pedidos distintos en los que aparece un artículo.</td><td>Total de Ventas y Pedidos por Artículos; Resultado de Ubicaciones; Excel exportado</td></tr>
+        <tr><td><strong>Peso / Peso(kg)</strong></td><td>Peso del artículo, tomado del maestro. Se guarda como número entero (los decimales se redondean al entero más próximo); la pantalla lo rotula en kg.</td><td>Maestro de Artículos; Resultado de Ubicaciones; Excel exportado</td></tr>
+        <tr><td><strong>Pos 1, Pos 2…</strong></td><td>Posiciones del almacén en la tabla de la mejor solución provisional; debajo de cada una, el artículo que la ocupa.</td><td>Algoritmo de Ubicación</td></tr>
+        <tr><td><strong>Proceso en curso</strong></td><td>Situación de un proyecto mientras importa datos o ejecuta el algoritmo. Mientras dura no se puede reimportar, copiar ni eliminar el proyecto («El proyecto tiene un proceso en curso»).</td><td>Proyectos; importaciones; Algoritmo de Ubicación</td></tr>
+        <tr><td><strong>Proyecto</strong></td><td>Estudio de ubicación completo con sus datos, parámetros y resultados.</td><td>Proyectos</td></tr>
+        <tr><td><strong>Referencia A</strong></td><td>Artículo del grupo de mayores ventas del proyecto, el que el programa considera principal (el «20 %» de los títulos).</td><td>Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Referencia No A</strong></td><td>Cualquier artículo que no es referencia A.</td><td>Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>Relación fuerte</strong></td><td>Pareja de artículos que se piden juntos con mucha frecuencia: sus coincidencias son iguales o mayores que el Valor de Relación Fuerte.</td><td>Matriz de Coincidencia (en rojo); Datos Significativos; Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>RowData</strong></td><td>Histórico de líneas de pedido del almacén (fecha, pedido, código y unidades). Se importa desde un fichero CSV.</td><td>2. RowData de Pedidos</td></tr>
+        <tr><td><strong>Sumatoria de Factores de Influencia</strong></td><td>Suma de las tres influencias (unidades picadas, líneas de pedido y peso); tiene que ser menor o igual que 1.</td><td>Mensajes de Configuración de Parámetros</td></tr>
+        <tr><td><strong>Total de artículos</strong></td><td>Número de artículos del maestro del proyecto.</td><td>Total de Ventas y Pedidos por Artículos</td></tr>
+        <tr><td><strong>Total de líneas</strong></td><td>Número de artículos del maestro (pantalla 1) o de líneas del RowData (pantalla 2).</td><td>Maestro de Artículos; RowData de Pedidos</td></tr>
+        <tr><td><strong>Ubicación</strong></td><td>Posición asignada al artículo por el algoritmo (1, 2, 3…). Los artículos sin ventas aparecen en las últimas posiciones. Antes de ejecutar el algoritmo los artículos no tienen ubicación.</td><td>Resultado de Ubicaciones; Excel exportado</td></tr>
+        <tr><td><strong>Ubicación de Productos</strong></td><td>Tabla de la pantalla de resultados con la ubicación asignada a cada artículo.</td><td>Resultado de Ubicaciones</td></tr>
+        <tr><td><strong>unds</strong></td><td>Unidades: indica que el valor es una cantidad (de artículos, pedidos, individuos, generaciones...).</td><td>Pantallas de datos; Configuración de Parámetros</td></tr>
+        <tr><td><strong>Unidades</strong></td><td>Cabecera recomendada de la 4ª columna del RowData: unidades del artículo en esa línea del pedido (número entero; los negativos restan). En pantalla se muestra como <em>Cantidad(Unds)</em>..</td><td>Fichero RowData</td></tr>
+        <tr><td><strong>Unidades Picadas</strong></td><td>Unidades de un artículo preparadas y servidas en los pedidos (en DPI, sus unidades vendidas según el RowData).</td><td>Configuración de Parámetros</td></tr>
+        <tr><td><strong>Valor de Relación Fuerte</strong></td><td>Número mínimo de coincidencias para que una relación entre dos artículos se considere fuerte. Lo calcula el programa al guardar los parámetros, a partir del Indicador Establecido para Relaciones Fuertes; no se puede modificar.</td><td>Matriz de Coincidencia; Datos Significativos</td></tr>
+        <tr><td><strong>Ventas(unds) / Ventas (unds)</strong></td><td>Total de unidades del artículo en todas las líneas del RowData.</td><td>Total de Ventas y Pedidos por Artículos; Datos Significativos; Resultado de Ubicaciones; Excel exportado</td></tr>
+    </tbody>
+</table>

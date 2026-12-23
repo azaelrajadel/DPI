@@ -1,0 +1,84 @@
+@model DPI.Proyecto
+@{
+    bool esNuevo = ViewBag.esNuevo == true;
+    ViewBag.Title = esNuevo ? "Nuevo proyecto" : "Datos generales";
+    // El POST va a Nuevo o a DatosGenerales/{id}. El formulario no lleva idProyecto/idUsuario, pero MVC también
+    // leería un "id" enviado en el cuerpo: la seguridad es que el servidor siempre lo valida con Accesible(id).
+    string accion = esNuevo ? "Nuevo" : "DatosGenerales";
+    object ruta = esNuevo ? null : new { id = Model.idProyecto };
+}
+
+<h2>@(esNuevo ? "Nuevo proyecto" : "Proyecto: " + Model.nombre)</h2>
+<hr />
+
+@using (Html.BeginForm(accion, "Proyecto", ruta, FormMethod.Post, new { id = "formDatosGenerales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row" style="margin-bottom: 15px; margin-top: 15px;">
+        <div class="col-sm-7">
+            <div class="card">
+                <h5 class="card-header">Datos generales del proyecto</h5>
+                <div class="card-body">
+                    <div class="form-group row">
+                        @Html.LabelFor(model => model.nombre, htmlAttributes: new { @class = "col-sm-4 col-form-label col-form-label-sm" })
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(model => model.nombre, new { @class = "textoLargo form-control form-control-sm", maxlength = "50" })
+                            @Html.ValidationMessageFor(model => model.nombre, "", new { @class = "text-danger invalid-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        @Html.LabelFor(model => model.cliente, htmlAttributes: new { @class = "col-sm-4 col-form-label col-form-label-sm" })
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(model => model.cliente, new { @class = "textoLargo form-control form-control-sm", maxlength = "50" })
+                            @Html.ValidationMessageFor(model => model.cliente, "", new { @class = "text-danger invalid-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        @Html.LabelFor(model => model.elaborado, htmlAttributes: new { @class = "col-sm-4 col-form-label col-form-label-sm" })
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(model => model.elaborado, new { @class = "textoLargo form-control form-control-sm", maxlength = "50" })
+                            @Html.ValidationMessageFor(model => model.elaborado, "", new { @class = "text-danger invalid-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        @Html.LabelFor(model => model.aprobado, htmlAttributes: new { @class = "col-sm-4 col-form-label col-form-label-sm" })
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(model => model.aprobado, new { @class = "textoLargo form-control form-control-sm", maxlength = "50" })
+                            @Html.ValidationMessageFor(model => model.aprobado, "", new { @class = "text-danger invalid-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+    <div class="form-group">
+        <button type="button" class="btn btn-primary" id="btnGuardarProyecto">
+            <i class="fa fa-save"></i> Aceptar
+        </button>
+        <a class="btn btn-secondary" href="@Url.Action("Index", "Proyecto")">Cancelar</a>
+    </div>
+}
+
+@section scripts {
+    <script>
+        // AJAX + modal de resultado (formSubmit de DPI-common.js); al cerrar el mensaje vuelve al listado.
+        $('#btnGuardarProyecto').on('click', function () {
+            var form = $('#formDatosGenerales');
+            if (form.valid && !form.valid()) return;
+            formSubmit(
+                form.attr('action'),
+                '@Url.Action("Index", "Proyecto")',
+                false,
+                {},
+                'formDatosGenerales',
+                'Cerrar',
+                true,
+                false
+            );
+        });
+    </script>
+}

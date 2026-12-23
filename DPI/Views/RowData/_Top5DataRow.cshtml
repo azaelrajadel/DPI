@@ -1,0 +1,18 @@
+﻿@model List<DPI.qRowData>
+
+@foreach (var item in Model)
+{
+<tr align="center">
+    <td>@Html.DisplayFor(modelItem => item.linea)</td>
+    <td>@Html.DisplayFor(modelItem => item.fecha)</td>
+    <td>@Html.DisplayFor(modelItem => item.pedido)</td>
+    <td>@Html.DisplayFor(modelItem => item.codProd)</td>
+    <td>@Html.DisplayFor(modelItem => item.cantidad)</td>
+</tr>
+}
+<tr align="center">
+    <td>...</td>
+    <td colspan="4"></td>
+</tr>
+
+

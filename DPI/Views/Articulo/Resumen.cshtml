@@ -1,0 +1,61 @@
+﻿@model IEnumerable<DPI.Articulo>
+
+@{
+    /**/
+
+    /**/
+
+    ViewBag.Title = "Total de Ventas y Pedidos por Artículos";
+}
+
+<h2>Total de Ventas y Pedidos por Artículos</h2>
+<hr />
+
+
+<div class="col-md-8">
+    <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+        <p class="mb-0"><strong>Total de artículos:</strong> @Model.Count().ToString("N0")</p>
+    </div>
+
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th align="center">
+                    @Html.ActionLink("Item", "Resumen", new { sortOrder = ViewBag.ProductSortParm })
+                </th>
+                <th align="center">Código</th>
+                <th align="left">Descripción</th>
+
+                <th align="center">
+                    @Html.ActionLink("Ventas(unds)", "Resumen", new { sortOrder = ViewBag.SalesSortParm })
+                </th>
+                <th align="center">
+                    @Html.ActionLink("Pedidos(unds)", "Resumen", new { sortOrder = ViewBag.OrdersSortParm })
+                </th>
+
+            </tr>
+        </thead>
+        <tbody id="projects-tbody">
+            @foreach (var item in Model)
+            {
+                <tr align="center">
+                    <td>
+                        @Html.DisplayFor(modelItem => item.id)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.codigo)
+                    </td>
+                    <td align="left">
+                        @Html.DisplayFor(modelItem => item.descripcion)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ventas)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ordenes)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

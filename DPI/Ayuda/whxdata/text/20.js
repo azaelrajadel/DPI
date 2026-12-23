@@ -1,0 +1,1 @@
+rh._.exports({"0":["Datos Generales del Proyecto"],"1":["\n  ","\n  ","Nombre del proyecto:","\n  ","\n  ","Nombre del Cliente:","\n  ","\n  ","Elaborado Por:","\n  ","\n  ","Aprobado Por:","\n\n"],"2":["Datos Generales del Proyecto"],"id":"20"})

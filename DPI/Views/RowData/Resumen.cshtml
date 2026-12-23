@@ -1,0 +1,111 @@
+﻿@model DPI.ViewModel.vResRowData
+
+@{
+    ViewBag.Title = "Resumen de Datos del RowData";
+
+}
+
+<h2>@ViewBag.Title</h2>
+
+<br>
+
+
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <h5 class="card-header">Listado de Artículos de Mayores Ventas (20%)</h5>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr align="center">
+                            <th >Item</th>
+                            <th class="text-left">Descripción</th>
+                            <th>Ventas (unds)</th>
+
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        @{
+                            int contador = 1; // Inicializamos el contador en 1
+                        }
+                        @foreach (var item in Model.top20Indices)
+                        {
+                        <tr>
+                            <td align="center">
+                                @contador <!-- Mostramos el valor del contador -->
+                            </td>
+                            <td align="left">
+                                @Html.DisplayFor(modelItem => item.descripcion)
+                            </td>
+                            <td align="center">
+                                @item.ventas.ToString("N0")
+                            </td>
+                        </tr>
+                            contador++; // Incrementamos el contador
+                        }
+
+                    </tbody>
+                </table>
+  
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <h5 class="card-header">Listado de Relaciones Fuertes entre Referencias A y Resto</h5>
+            <div class="card-body">
+                
+                    <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+                        <p class="mb-0"><strong>Valor de Relación Fuerte:</strong> @Model.valorRelFuerte.ToString("N0")</p>
+                        <p class="mb-0"><strong>Índice Porcentual Establecido:</strong> @Model.indPorcentual %</p>
+                    </div>
+
+                    <table class="table table-relacion table-striped">
+                        <thead>
+                            <tr align="center">
+                                <th>Item</th>
+                                <th class="text-left">Artículo Ref. A</th>
+                                <th class="text-left">Artículo Ref. No A</th>
+                                <th>Coincidencias</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            @{
+                                contador = 1; // Inicializamos el contador en 1
+                            }
+                            @foreach (var item in Model.relacionesMixtas)
+                            {
+                                <tr>
+                                    <td align="center">
+                                        @contador <!-- Mostramos el valor del contador -->
+                                    </td>
+                                    <td align="left">
+                                        @Html.DisplayFor(modelItem => item.descripcionA)
+                                    </td>
+                                    <td align="left">
+                                        @Html.DisplayFor(modelItem => item.descripcionB)
+                                    </td>
+                                    <td align="center">
+                                        @item.cantidad.ToString("N0")
+                                    </td>
+                                </tr>
+                                contador++; // Incrementamos el contador
+                            }
+                        </tbody>
+                    </table>
+                
+
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+
+
+
+

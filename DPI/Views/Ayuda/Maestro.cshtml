@@ -1,0 +1,78 @@
+﻿@{
+    ViewBag.Title = "1. Maestro de Artículos";
+}
+<h2>1. Maestro de Artículos</h2>
+<hr />
+
+<p>
+    En esta pantalla se importa el <strong>maestro de artículos</strong> del proyecto abierto: la lista de todos los
+    artículos del almacén con su código, su descripción y su peso. Es el primer paso de los datos iniciales.
+    Menú: <em>Datos Iniciales &gt; 1. Maestro de Artículos</em> (requiere un proyecto abierto).
+</p>
+
+<div class="alert alert-info">
+    <i class="fas fa-file-excel" aria-hidden="true"></i>
+    <strong>¿Cómo debe ser el fichero?</strong> Un libro de Excel con las columnas <code>CodProd</code>,
+    <code>Descripcion</code> y <code>Peso</code> en la primera fila. Toda la estructura, con ejemplo, reglas y errores
+    frecuentes, en
+    <a href="@Url.Action("Importacion", "Help")#maestro"><strong>Estructura de los ficheros: Maestro de artículos</strong></a>.
+</div>
+
+<h3>Qué muestra la pantalla</h3>
+<ul>
+    <li>El botón <strong><i class="fas fa-file-import" aria-hidden="true"></i> Importar Datos desde Excel</strong>.</li>
+    <li>Una tabla con los <strong>12 primeros artículos</strong> del maestro actual (columnas <em>Item</em>, <em>Código</em>, <em>Descripción</em> y <em>Peso(kg)</em>), seguida de «...».</li>
+    <li><strong>Total de líneas</strong>: número de artículos del maestro del proyecto.</li>
+</ul>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué es</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número interno que el programa asigna a cada artículo al importarlo (no viene del fichero).</td></tr>
+        <tr><td>Código</td><td>Valor de la columna <code>CodProd</code> del fichero.</td></tr>
+        <tr><td>Descripción</td><td>Valor de la columna <code>Descripcion</code>.</td></tr>
+        <tr><td>Peso(kg)</td><td>Valor de la columna <code>Peso</code> (número entero).</td></tr>
+    </tbody>
+</table>
+
+<h3>Cómo importar el maestro</h3>
+<ol>
+    <li>Prepare el fichero Excel según la <a href="@Url.Action("Importacion", "Help")#maestro">estructura del maestro</a> y ciérrelo en Excel.</li>
+    <li>Pulse <strong>Importar Datos desde Excel</strong>. Se abre el cuadro para elegir el fichero (muestra los de tipo .xls, .xlsx y .xlsm).</li>
+    <li>Elija el fichero. La importación empieza sola: aparece el panel <em>Estado de la Ejecución de la Importación</em> con una barra de progreso y la fase en curso: «En progreso (leyendo el archivo)», «En progreso (validando el archivo)» y «En progreso (importando): <em>N</em>% completado». Con libros pequeños las fases pasan muy deprisa.</li>
+    <li>Al terminar aparece el aviso <strong>«El archivo se importó de manera exitosa»</strong>; la tabla muestra los primeros artículos nuevos y el <em>Total de líneas</em> se actualiza. Pulse <em>Aceptar</em>.</li>
+    <li>Si hay <strong>avisos</strong>, el mensaje dice «Revise los avisos debajo de la tabla» y aparece el recuadro <em>Avisos de la importación</em>, por ejemplo: «3 artículos tenían un peso con decimales y se han redondeado al entero más próximo.» o «2 artículos han quedado con peso 0.» (en singular si es uno). Los avisos no impiden la importación: revise esos pesos.</li>
+    <li>Compruebe que los artículos son los esperados.</li>
+</ol>
+
+<h3>Qué ocurre al importar</h3>
+<ul>
+    <li>El nuevo maestro <strong>sustituye por completo</strong> al anterior del proyecto (no se añaden artículos: se reemplazan todos).</li>
+    <li>Se <strong>borran los datos calculados</strong> del proyecto (relaciones, datos significativos y ubicaciones): habrá que repetir la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a> y el <a href="@Url.Action("Algoritmo", "Help")">algoritmo</a>.</li>
+    <li>El RowData de pedidos y los parámetros <strong>se conservan</strong>.</li>
+    <li>Es <strong>todo o nada</strong>: el programa revisa el libro entero antes de cambiar nada; si hay cualquier error no se importa ninguna fila y el maestro anterior (y sus datos calculados) quedan intactos.</li>
+    <li>No hay botón para detener la importación: espere a que termine.</li>
+</ul>
+
+<h3>Si algo va mal</h3>
+<p>
+    Si hay un error, aparece una ventana con un mensaje que empieza por <code>Error:</code> y la pantalla vuelve a mostrar el botón de
+    importar. Si el libro tiene errores en las filas, el mensaje indica hasta 10, cada uno con su hoja y su fila de Excel, por ejemplo:
+</p>
+<pre>Error: El archivo contiene errores y no se ha importado nada; el maestro anterior se mantiene. Hoja «Hoja1», fila 5: el peso «2,5» no es un número.</pre>
+<p> Los mensajes más frecuentes y su solución están en
+    <a href="@Url.Action("Importacion", "Help")#errores-maestro">errores frecuentes del maestro</a>. Otros mensajes:
+</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Mensaje</th><th scope="col">Qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>No se seleccionó ningún archivo.</td><td>No se eligió fichero o el fichero está vacío (0 bytes). Elija un libro de Excel con datos.</td></tr>
+        <tr><td>El proyecto tiene un proceso en curso.</td><td>Hay una importación o el algoritmo en marcha en este proyecto. Espere a que termine.</td></tr>
+        <tr><td>Error al iniciar la importación / Error al obtener el estado de la importación</td><td>Fallo de comunicación con el servidor (o la sesión ha caducado). Recargue la página e inténtelo de nuevo.</td></tr>
+    </tbody>
+</table>
+
+<div class="alert alert-info">
+    <i class="fas fa-lightbulb" aria-hidden="true"></i>
+    <strong>Orden recomendado:</strong> importe primero el maestro y después el RowData. Las líneas del RowData se relacionan
+    con el maestro por el código del artículo al hacer la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a>.
+</div>

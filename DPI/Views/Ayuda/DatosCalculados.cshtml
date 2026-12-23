@@ -1,0 +1,84 @@
+﻿@{
+    ViewBag.Title = "Datos Calculados";
+}
+<h2>Datos Calculados</h2>
+<hr />
+
+<p>
+    Las pantallas del grupo <em>Datos Calculados</em> muestran lo que el programa ha obtenido de sus datos en la
+    <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a>. Son de <strong>consulta</strong> (no se
+    modifica nada) y su uso es <strong>opcional</strong>, pero sirven para comprobar que los datos se han importado bien
+    antes de ejecutar el algoritmo. Se habilitan cuando la actualización de las tablas ha terminado.
+</p>
+<ul>
+    <li><a href="#ventas">Total de Ventas y Pedidos por Artículos</a></li>
+    <li><a href="#matriz">Matriz de Relaciones entre Artículos</a></li>
+    <li><a href="#significativos">Datos Significativos</a></li>
+</ul>
+
+<h3 id="ventas">Total de Ventas y Pedidos por Artículos</h3>
+<p>Lista todos los artículos del maestro con sus ventas y pedidos. Arriba aparece el <strong>Total de artículos</strong>.</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué muestra</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número interno del artículo (orden de importación del maestro).</td></tr>
+        <tr><td>Código</td><td>Código del artículo (<code>CodProd</code> del maestro).</td></tr>
+        <tr><td>Descripción</td><td>Descripción del artículo.</td></tr>
+        <tr><td>Ventas(unds)</td><td>Total de unidades del artículo en el RowData (suma de la columna <em>Unidades</em> de todas sus líneas).</td></tr>
+        <tr><td>Pedidos(unds)</td><td>Número de pedidos distintos en los que aparece el artículo.</td></tr>
+    </tbody>
+</table>
+<p>
+    Pulse los títulos <em>Item</em>, <em>Ventas(unds)</em> o <em>Pedidos(unds)</em> para ordenar la tabla por esa columna;
+    vuelva a pulsar para invertir el orden.
+</p>
+<div class="alert alert-info">
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <strong>Comprobación útil:</strong> ordene por ventas de menor a mayor. Los artículos con ventas 0 no aparecen en
+    ningún pedido del RowData: puede ser normal (artículos sin movimiento) o indicar que su código no coincide entre el
+    maestro y el RowData (ver <a href="@Url.Action("Importacion", "Help")#relacion">cómo se relacionan los ficheros</a>).
+</div>
+
+<h3 id="matriz">Matriz de Relaciones entre Artículos</h3>
+<p>Muestra la <strong>Matriz de Coincidencia</strong>: una tabla de doble entrada con los artículos (por su descripción) en las filas y en las columnas.</p>
+<ul>
+    <li>Cada celda indica las <strong>coincidencias</strong> entre el artículo de la fila y el de la columna: en cuántos pedidos aparecen juntos.</li>
+    <li>Las celdas con un número de coincidencias <strong>igual o mayor que el Valor de Relación Fuerte</strong> aparecen resaltadas en <strong style="color:red">rojo y negrita</strong>: son las relaciones fuertes.</li>
+    <li>Arriba se muestran el <strong>Valor de Relación Fuerte</strong> (número mínimo de coincidencias para que una relación se considere fuerte; lo calcula el programa) y el <strong>Índice Porcentual Establecido</strong> (el valor del parámetro <a href="@Url.Action("Parametros", "Help")#indicador">Indicador Establecido para Relaciones Fuertes</a>).</li>
+    <li>Al pasar el ratón sobre la cabecera de una columna se ve la descripción completa del artículo.</li>
+</ul>
+<div class="alert alert-warning">
+    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+    Con muchos artículos la matriz es muy grande. Mientras se construye aparece «<strong>Construyendo matriz...</strong> Este proceso
+    puede tardar unos minutos. Por favor, espere.» con una barra de progreso. Espere a que termine. Si la carga falla, la pantalla muestra en rojo:
+    <ul class="mb-0">
+        <li>«Se ha alcanzado el límite de memoria. No se pueden cargar más filas.»: la matriz es demasiado grande para mostrarse entera; use <em>Datos Significativos</em>, que resume las relaciones importantes.</li>
+        <li>«Ocurrió un error inesperado al cargar las filas.» o «Ocurrió un error al cargar los datos.»: recargue la página; si se repite, contacte con soporte.</li>
+    </ul>
+</div>
+
+<h3 id="significativos">Datos Significativos</h3>
+<p>Pantalla <em>Resumen de Datos del RowData</em>, con dos listados:</p>
+<h4>Listado de Artículos de Mayores Ventas (20%)</h4>
+<p>
+    Las <strong>referencias A</strong>: el grupo de artículos de mayores ventas del proyecto que el programa considera
+    principales (el «20 %» del título), ordenados de mayor a menor venta. Columnas: <em>Item</em>, <em>Descripción</em> y <em>Ventas (unds)</em>.
+</p>
+<h4>Listado de Relaciones Fuertes entre Referencias A y Resto</h4>
+<p>
+    Las parejas formadas por una referencia A y otro artículo que no es referencia A cuya relación es fuerte, ordenadas de
+    mayor a menor número de coincidencias. Arriba se repiten el <em>Valor de Relación Fuerte</em> y el <em>Índice Porcentual Establecido</em>.
+</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué muestra</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número de orden en el listado.</td></tr>
+        <tr><td>Artículo Ref. A</td><td>Descripción del artículo que es referencia A.</td></tr>
+        <tr><td>Artículo Ref. No A</td><td>Descripción del artículo relacionado, que no es referencia A.</td></tr>
+        <tr><td>Coincidencias</td><td>Número de pedidos en los que aparecen juntos.</td></tr>
+    </tbody>
+</table>
+<p>
+    Son las mismas relaciones cuya distancia final se muestra en <a href="@Url.Action("Resultados", "Help")">Resultado de Ubicaciones</a>. Si modifica y guarda los
+    <a href="@Url.Action("Parametros", "Help")">parámetros</a>, este listado se recalcula.
+</p>

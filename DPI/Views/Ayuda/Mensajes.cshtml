@@ -1,0 +1,165 @@
+﻿@{
+    ViewBag.Title = "Mensajes y soluciones";
+}
+<h2>Mensajes y soluciones</h2>
+<hr />
+
+<p>
+    Mensajes que muestra el programa, agrupados por pantalla, con su significado y qué hacer. Las partes en cursiva cambian
+    según el caso. Los mensajes de error de las importaciones están explicados con más detalle en
+    <a href="@Url.Action("Importacion", "Help")#errores-maestro">errores del maestro</a> y
+    <a href="@Url.Action("Importacion", "Help")#errores-rowdata">errores del RowData</a>.
+</p>
+<p>
+    Atajos: <a href="#general">General</a> · <a href="#proyectos">Proyectos</a> · <a href="#maestro">Maestro</a> ·
+    <a href="#rowdata">RowData</a> · <a href="#actualizar">Actualización</a> · <a href="#parametros">Parámetros</a> ·
+    <a href="#datos">Datos Calculados</a> · <a href="#algoritmo">Algoritmo</a> · <a href="#resultados">Resultados</a>
+</p>
+
+<h3 id="general">General</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Opciones del menú en gris</td><td>Aún no se puede usar esa opción: abra un proyecto, importe los datos o haga la actualización de las tablas (ver <a href="@Url.Action("Index", "Help")#menu">niveles del menú</a>).</td></tr>
+        <tr><td>Seleccione un proyecto</td><td>No hay ningún proyecto abierto (o el que estaba abierto se ha eliminado). Abra uno en <em>Proyectos</em>.</td></tr>
+        <tr><td>La sesión ha caducado. Vuelva a iniciar sesión</td><td>Ha pasado mucho tiempo sin actividad. Pulse <em>Entrar</em> e inicie sesión de nuevo.</td></tr>
+        <tr><td>La sesión de seguridad ha caducado. Recargue la página.</td><td>La página llevaba mucho tiempo abierta, o ha cerrado e iniciado sesión de nuevo en otra pestaña, y el programa no ha hecho la operación por seguridad. Recargue la página (tecla F5) y repítala; si vuelve a aparecer, cierre sesión e inicie sesión de nuevo.</td></tr>
+        <tr><td>El proyecto tiene un proceso en curso</td><td>El proyecto está importando datos o ejecutando el algoritmo. Espere a que termine (o detenga el algoritmo).</td></tr>
+    </tbody>
+</table>
+
+<h3 id="proyectos">Proyectos</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>No hay proyectos. Cree uno nuevo para empezar.</td><td>Su empresa aún no tiene proyectos. Pulse <em>Nuevo proyecto</em>.</td></tr>
+        <tr><td>Se ha creado y abierto el proyecto.</td><td>Correcto: el proyecto nuevo ya está abierto.</td></tr>
+        <tr><td>Se ha abierto el proyecto.</td><td>Correcto.</td></tr>
+        <tr><td>Se han guardado los datos generales del proyecto.</td><td>Correcto.</td></tr>
+        <tr><td>Esta acción abandonará el proyecto actual. ¿Desea continuar?</td><td>Va a abrir o crear otro proyecto. El actual se cierra (no se borra). Pulse <em>Aceptar</em> para seguir.</td></tr>
+        <tr><td>El nombre es obligatorio / El cliente es obligatorio</td><td>Rellene esos campos.</td></tr>
+        <tr><td>El nombre admite como máximo 50 caracteres (ídem cliente, Elaborado por, Aprobado por)</td><td>Acorte el texto.</td></tr>
+        <tr><td>Existen errores en los datos introducidos.</td><td>Algún campo tiene un error: revise los mensajes en rojo.</td></tr>
+        <tr><td>Se creará un nuevo proyecto con toda la información del proyecto <em>X</em>. ¿Desea continuar?</td><td>Confirmación de copia. La copia se llamará <em>X</em>_copia.</td></tr>
+        <tr><td>Se ha creado el proyecto <em>X</em>.</td><td>Copia hecha.</td></tr>
+        <tr><td>No se ha podido copiar el proyecto. No se ha creado ninguna copia.</td><td>La copia ha fallado sin dejar nada a medias. Inténtelo de nuevo; si se repite, contacte con soporte.</td></tr>
+        <tr><td>¿Está seguro de que desea eliminar el proyecto <em>X</em>? Se borrarán todos sus datos.</td><td>Confirmación de eliminación; no se puede deshacer.</td></tr>
+        <tr><td>Se ha eliminado el proyecto.</td><td>Correcto. Si era el abierto, ahora no hay proyecto abierto.</td></tr>
+        <tr><td>El proyecto no existe o no tiene acceso a él</td><td>Se ha eliminado (quizá en otra pestaña o por un compañero) o no es de su empresa. Vuelva al listado.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="maestro">1. Maestro de Artículos</h3>
+<p>Los errores aparecen en una ventana y empiezan por <code>Error:</code>. En todos los casos de error no se importa nada y el maestro anterior se mantiene.</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>En progreso (leyendo el archivo) / En progreso (validando el archivo) / En progreso (importando): <em>N</em>% completado</td><td>Normal: el programa lee el libro, lo revisa entero y después lo importa.</td></tr>
+        <tr><td>El archivo se importó de manera exitosa</td><td>Importación correcta. Repita la actualización de las tablas.</td></tr>
+        <tr><td>El archivo se importó de manera exitosa. Revise los avisos debajo de la tabla.</td><td>Importación correcta con avisos: lea el recuadro <em>Avisos de la importación</em>.</td></tr>
+        <tr><td><em>N</em> artículos tenían un peso con decimales y se han redondeado al entero más próximo. (o «1 artículo tenía un peso con decimales y se ha redondeado al entero más próximo.»)</td><td>Aviso: el peso se guarda como entero. Si sus pesos tienen decimales, consulte con soporte la unidad que debe usar.</td></tr>
+        <tr><td><em>N</em> artículos han quedado con peso 0. (o «1 artículo ha quedado con peso 0.»)</td><td>Aviso: revise si esos pesos son correctos (los menores de 0,5 se redondean a 0).</td></tr>
+        <tr><td>Error: El archivo contiene errores y no se ha importado nada; el maestro anterior se mantiene. Hoja «<em>H</em>», fila <em>N</em>: <em>causa</em>… (y <em>N</em> más).</td><td>Hasta 10 errores con su hoja y fila de Excel. Corrija esas filas (ver <a href="@Url.Action("Importacion", "Help")#errores-maestro">errores del maestro</a>).</td></tr>
+        <tr><td>Error: La hoja «<em>H</em>» no tiene las columnas obligatorias CodProd, Descripcion y Peso.</td><td>Falta una columna o la cabecera no está en la fila 1 de esa hoja; o es una hoja que no es de artículos: elimínela.</td></tr>
+        <tr><td>Error: La hoja «<em>H</em>» tiene la columna <em>C</em> repetida.</td><td>Deje una sola columna con ese nombre.</td></tr>
+        <tr><td>Error: El maestro contiene códigos de artículo duplicados: <em>A, B...</em> (y <em>N</em> más). No se ha importado nada; el maestro anterior se mantiene.</td><td>Deje cada código una sola vez y vuelva a importar.</td></tr>
+        <tr><td>Error: El archivo no contiene artículos.</td><td>El libro solo tiene la cabecera o filas vacías.</td></tr>
+        <tr><td>Error: El archivo no es un libro de Excel válido (.xls, .xlsx o .xlsm).</td><td>El fichero no es un libro de Excel o está dañado. Guárdelo como .xlsx.</td></tr>
+        <tr><td>Error: Se ha producido un error durante la importación. <em>…</em></td><td>Error inesperado al guardar; no ha cambiado nada. Reintente; si se repite, contacte con soporte.</td></tr>
+        <tr><td>No se seleccionó ningún archivo.</td><td>No eligió fichero o está vacío.</td></tr>
+        <tr><td>El archivo supera el tamaño máximo permitido (50 MB).</td><td>El libro es demasiado grande. Quite hojas o columnas que no se usan (o guárdelo como .xlsx) y vuelva a importarlo.</td></tr>
+        <tr><td>El proyecto tiene un proceso en curso.</td><td>Espere a que termine el otro proceso.</td></tr>
+        <tr><td>No se ha podido iniciar la importación. Recargue la página e inténtelo de nuevo.</td><td>Error inesperado al recibir el fichero; no ha cambiado nada. Recargue la página y vuelva a importarlo; si se repite, contacte con soporte.</td></tr>
+        <tr><td>Error al iniciar la importación / Error al obtener el estado de la importación</td><td>Fallo de comunicación o sesión caducada. Recargue la página.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="rowdata">2. RowData de Pedidos</h3>
+<p>Los mensajes aparecen en el panel de estado; los de error y el de importación correcta aparecen además en una ventana. En todos los casos de error no se importa nada y el RowData y los datos calculados anteriores se mantienen.</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>En progreso (validando el archivo): <em>N</em>% completado / En progreso (importando): <em>N</em>% completado</td><td>Normal: primero se revisa el fichero entero y después se importa.</td></tr>
+        <tr><td>Importación completada. / El archivo se importó de manera exitosa</td><td>Importación terminada. Compruebe el <em>Total de líneas</em> y repita la actualización de las tablas.</td></tr>
+        <tr><td>Error: El archivo contiene errores y no se ha importado nada; los datos anteriores se mantienen. Línea <em>N</em>: <em>causa</em>… (y <em>N</em> más).</td><td>Hasta 10 errores con su número de línea (la cabecera es la línea 1). Corrija esas líneas (ver <a href="@Url.Action("Importacion", "Help")#errores-rowdata">errores del RowData</a>).</td></tr>
+        <tr><td>Línea <em>N</em>: se esperaban 4 columnas (fecha;pedido;código;cantidad) y hay <em>X</em></td><td>Columnas de más con contenido o de menos; con «hay 1» en todas las líneas, el separador no es <code>;</code>.</td></tr>
+        <tr><td>Línea <em>N</em>: la fecha «<em>valor</em>» no tiene el formato dd/mm/aaaa</td><td>Use día/mes/año con barras, año de 4 cifras y sin hora.</td></tr>
+        <tr><td>Línea <em>N</em>: el número de pedido / el código de producto está vacío</td><td>Complete el dato o elimine la línea.</td></tr>
+        <tr><td>Línea <em>N</em>: el número de pedido / el código de producto supera los 50 caracteres</td><td>Acórtelo o revise el orden de las columnas.</td></tr>
+        <tr><td>Línea <em>N</em>: la cantidad «<em>valor</em>» no es un número entero</td><td>Sin decimales ni separador de miles, y no vacía.</td></tr>
+        <tr><td>Línea <em>N</em>: es demasiado larga (más de 65.536 caracteres).</td><td>Esa línea (o el fichero entero, si no tiene saltos de línea) no es un CSV de RowData válido. Revise que ha elegido el fichero correcto y que se guardó como CSV.</td></tr>
+        <tr><td>Error: El archivo no contiene líneas de datos (está vacío o solo tiene la cabecera).</td><td>Elija el fichero correcto.</td></tr>
+        <tr><td>Error: Se ha producido un error durante la importación. <em>…</em></td><td>Error inesperado al guardar; no ha cambiado nada. Reintente; si se repite, contacte con soporte.</td></tr>
+        <tr><td>Importación cancelada.</td><td>La importación se detuvo antes de terminar; no ha cambiado nada. Vuelva a seleccionar el fichero.</td></tr>
+        <tr><td>Error: Formato de archivo no soportado.</td><td>El fichero no tiene la extensión <code>.csv</code>.</td></tr>
+        <tr><td>Error: El proyecto tiene un proceso en curso.</td><td>Espere a que termine el otro proceso.</td></tr>
+        <tr><td>Error: No se seleccionó ningún archivo.</td><td>Elija un fichero.</td></tr>
+        <tr><td>Error: No se ha podido iniciar la importación. Recargue la página e inténtelo de nuevo.</td><td>Error inesperado al recibir el fichero; no ha cambiado nada. Recargue la página y vuelva a importarlo; si se repite, contacte con soporte.</td></tr>
+        <tr><td>Error: Error al iniciar la importación.</td><td>Fallo de comunicación o sesión caducada. Recargue la página y reintente.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="actualizar">3. Actualización de las Tablas del Sistema</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Actualizando. El proceso puede tardar unos minutos...</td><td>Normal. Espere sin cerrar la página.</td></tr>
+        <tr><td><em>N</em> líneas de RowData se han descartado porque su código de producto no está en el Maestro de Artículos. (o «1 línea de RowData se ha descartado...»)</td><td>Aviso: esas líneas no cuentan para ventas, pedidos ni relaciones. Si no lo esperaba, compare los códigos del RowData con los del maestro (ceros a la izquierda, tildes).</td></tr>
+        <tr><td>Error en la tarea «<em>tarea</em>»: No se ha podido completar la tarea. Vuelva a pulsar «Iniciar Actualización» para repetir la actualización; si el error se repite, consulte con el administrador.</td><td>Ha fallado una de las cuatro tareas (su fila queda con un aspa roja). Vuelva a pulsar <em>Iniciar Actualización</em>; compruebe que el maestro y el RowData tienen datos. Hasta que las cuatro tareas terminen bien, <em>Datos Calculados</em> y <em>Algoritmo de Ubicación</em> siguen en gris. Si se repite, contacte con soporte.</td></tr>
+        <tr><td>Error en la tarea «<em>tarea</em>»: no se ha recibido respuesta del servidor. Vuelva a pulsar «Iniciar Actualización».</td><td>Fallo de comunicación. Recargue la página y repita la actualización.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="parametros">Configuración de Parámetros</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Se han actualizado los Parámetros del Sistema.</td><td>Correcto.</td></tr>
+        <tr><td>Existen valores erróneos, por favor, rectifíquelos</td><td>Revise los campos marcados en rojo.</td></tr>
+        <tr><td><em>Etiqueta</em>: El valor tiene que ser mayor que 0</td><td>Valor negativo, o 0 en un parámetro entero.</td></tr>
+        <tr><td><em>Etiqueta</em>: El valor tiene que ser menor o igual que <em>máximo</em></td><td>Valor por encima del máximo.</td></tr>
+        <tr><td><em>Etiqueta</em>: La cantidad de dígitos tiene que ser menor o igual que <em>N</em></td><td>Número con demasiadas cifras.</td></tr>
+        <tr><td>Sumatoria de Factores de Influencia: El valor tiene que ser menor o igual que 1</td><td>Las tres influencias suman más de 1.</td></tr>
+        <tr><td>Ocurrió un error al guardar los parámetros. Inténtelo de nuevo.</td><td>No se pudo guardar (los parámetros anteriores se mantienen). Recargue la página e inténtelo de nuevo; si se repite, contacte con soporte.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="datos">Datos Calculados</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Construyendo matriz... Este proceso puede tardar unos minutos. Por favor, espere.</td><td>Normal con muchos artículos. Espere.</td></tr>
+        <tr><td>Se ha alcanzado el límite de memoria. No se pueden cargar más filas.</td><td>La matriz es demasiado grande para mostrarse entera. Use <em>Datos Significativos</em>, que resume las relaciones importantes.</td></tr>
+        <tr><td>Ocurrió un error inesperado al cargar las filas.</td><td>Ha fallado la carga de la matriz. Recargue la página; si se repite, contacte con soporte.</td></tr>
+        <tr><td>Ocurrió un error al cargar los datos.</td><td>Fallo de comunicación con el servidor. Recargue la página.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="algoritmo">Algoritmo de Ubicación</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>El algoritmo no se está ejecutando. Para una nueva ejecución presione el botón.</td><td>Situación inicial. Pulse <em>Iniciar Ejecución</em>.</td></tr>
+        <tr><td>Optimización iniciada.</td><td>La ejecución ha empezado.</td></tr>
+        <tr><td>Esta acción detendrá el proceso de ejecución. Desea Continuar?</td><td>Confirmación de <em>Detener Ejecución</em>: se guarda la mejor solución encontrada hasta ese momento.</td></tr>
+        <tr><td>Error: Servidor ocupado, vuelva a intentarlo</td><td>Máximo de ejecuciones simultáneas del servidor alcanzado. Espere y reintente.</td></tr>
+        <tr><td>Error: Ya hay una optimización en curso. Por favor, espere a que termine.</td><td>El proyecto ya está ejecutando el algoritmo. Recargue la página para ver su estado.</td></tr>
+        <tr><td>Error: El proyecto tiene un proceso en curso.</td><td>Hay una importación en curso en el proyecto.</td></tr>
+        <tr><td>El proceso pertenece a otro proyecto o ya no existe. Recargue la pagina.</td><td>Ha cambiado de proyecto en otra pestaña o la ejecución terminó. Recargue.</td></tr>
+        <tr><td>Error al obtener el estado de la optimización.</td><td>Fallo de comunicación. Recargue: la ejecución continúa en el servidor.</td></tr>
+        <tr><td>Error al detener la ejecución del algoritmo genético.</td><td>Recargue la página y vuelva a intentarlo.</td></tr>
+        <tr><td>Error al pausar la optimización. Recargue la página.</td><td>No se pudo pausar. Recargue la página y reintente.</td></tr>
+        <tr><td>Error al reanudar la optimización. Recargue la página.</td><td>No se pudo reanudar. Recargue la página y reintente.</td></tr>
+    </tbody>
+</table>
+
+<h3 id="resultados">Resultado de Ubicaciones</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col" style="width:40%">Mensaje</th><th scope="col">Significado y qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>No hay relaciones fuertes entre las referencias A y el resto.</td><td>Normal en proyectos pequeños o con pocas relaciones fuertes: la tabla de relaciones está vacía y las distancias aparecen como «-».</td></tr>
+        <tr><td>Ocurrió un error al generar el archivo Excel.</td><td>No se pudo generar la exportación. Recargue la página e inténtelo de nuevo; si se repite, contacte con soporte.</td></tr>
+    </tbody>
+</table>
+
+<p>Si un problema persiste, contacte con soporte: soporte&#64;dimensia.es · Tel. 91 639 8200.</p>

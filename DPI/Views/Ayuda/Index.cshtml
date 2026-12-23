@@ -1,0 +1,100 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+<h2>Ayuda de DPI - Dimensia Posicionamiento Inteligente</h2>
+<hr />
+
+<h3>¿Qué es DPI?</h3>
+<p>
+    DPI es un programa que propone <strong>dónde colocar cada artículo dentro de un almacén</strong> a partir de su historial
+    de pedidos. Tiene en cuenta cuánto se vende cada artículo y qué artículos suelen pedirse <strong>juntos</strong> en un
+    mismo pedido (sus <em>coincidencias</em>), para que los artículos que más se mueven y los que salen juntos queden bien
+    situados y la preparación de pedidos sea más rápida.
+</p>
+<p>
+    Está pensado para <strong>responsables de almacén, técnicos de logística e ingenieros de implantación</strong> que
+    quieren estudiar o reorganizar la distribución de los artículos de un almacén. No hace falta saber cómo calcula el
+    programa: basta con preparar bien los datos de partida, revisar los parámetros y leer los resultados.
+</p>
+<p>
+    El resultado final es una <strong>posición (ubicación) para cada artículo</strong> y una lista de las relaciones más
+    fuertes entre artículos con la distancia a la que han quedado, que se pueden exportar a Excel.
+</p>
+
+<h3>Antes de empezar: lo que necesita</h3>
+<p>Necesita dos ficheros con los datos del almacén que quiere estudiar:</p>
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr><th scope="col">Fichero</th><th scope="col">Tipo</th><th scope="col">Contenido</th><th scope="col">Columnas</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Maestro de artículos</strong></td>
+            <td>Libro de Excel (.xlsx, .xls o .xlsm)</td>
+            <td>Un artículo por fila: código, descripción y peso.</td>
+            <td><code>CodProd</code>, <code>Descripcion</code>, <code>Peso</code></td>
+        </tr>
+        <tr>
+            <td><strong>RowData de pedidos</strong></td>
+            <td>Texto CSV separado por punto y coma (.csv)</td>
+            <td>Una línea por cada artículo de cada pedido: fecha, número de pedido, código del artículo y unidades.</td>
+            <td><code>Dia pedido;Pedido;CodProd;Unidades</code></td>
+        </tr>
+    </tbody>
+</table>
+<div class="alert alert-info">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    La estructura exacta de los dos ficheros, con ejemplos, reglas y errores frecuentes, está en
+    <a href="@Url.Action("Importacion", "Help")"><strong>Estructura de los ficheros que se importan</strong></a>.
+    Léala antes de preparar los ficheros: la mayoría de los problemas se deben a un fichero mal preparado.
+</div>
+
+<h3>Flujo de trabajo paso a paso</h3>
+<p>Siga los pasos en este orden. Cada paso tiene su página de ayuda:</p>
+<ol>
+    <li><a href="@Url.Action("Proyectos", "Help")"><strong>Proyectos</strong></a>: cree un proyecto nuevo (o abra uno existente). Todo lo que haga después se guarda en el proyecto abierto.</li>
+    <li><a href="@Url.Action("Maestro", "Help")"><strong>1. Maestro de Artículos</strong></a>: importe el fichero Excel con los artículos.</li>
+    <li><a href="@Url.Action("RowData", "Help")"><strong>2. RowData de Pedidos</strong></a>: importe el fichero CSV con las líneas de pedido.</li>
+    <li><a href="@Url.Action("Actualizar", "Help")"><strong>3. Actualización de las Tablas del Sistema</strong></a>: pulse <em>Iniciar Actualización</em> para que el programa prepare los datos (ventas, pedidos y relaciones entre artículos).</li>
+    <li><a href="@Url.Action("Parametros", "Help")"><strong>Configuración de Parámetros</strong></a>: revise los parámetros (puede dejarlos por defecto). Se pueden ajustar en cualquier momento antes de ejecutar el algoritmo.</li>
+    <li><a href="@Url.Action("DatosCalculados", "Help")"><strong>Datos Calculados</strong></a> (opcional): consulte las ventas y pedidos por artículo, la matriz de coincidencias y los datos significativos.</li>
+    <li><a href="@Url.Action("Algoritmo", "Help")"><strong>Algoritmo de Ubicación</strong></a>: ejecute el cálculo de las ubicaciones.</li>
+    <li><a href="@Url.Action("Resultados", "Help")"><strong>Resultado de Ubicaciones</strong></a>: revise la ubicación propuesta para cada artículo y expórtela a Excel.</li>
+</ol>
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>Si vuelve a importar el maestro o el RowData</strong> y la importación termina bien, el programa borra los datos calculados del proyecto
+    (relaciones y ubicaciones): tendrá que repetir la <em>Actualización de las tablas</em>, el <em>Algoritmo de Ubicación</em> y revisar de nuevo el <em>Resultado de Ubicaciones</em>.
+</div>
+
+<h3 id="menu">El menú del programa: por qué hay opciones en gris</h3>
+<p>Las opciones del menú lateral se habilitan a medida que avanza en el flujo. Las que todavía no se pueden usar aparecen en gris y no responden al pulsarlas:</p>
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr><th scope="col">Situación del proyecto</th><th scope="col">Opciones habilitadas</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Sin sesión iniciada</td><td>Ninguna (pulse <em>Entrar</em> en la barra superior).</td></tr>
+        <tr><td>Sesión iniciada, sin proyecto abierto</td><td>Solo <em>Proyectos</em>.</td></tr>
+        <tr><td>Proyecto abierto</td><td>Además: <em>Datos Iniciales</em> (1. Maestro de Artículos, 2. RowData de Pedidos, 3. Actualización de las Tablas del Sistema) y <em>Configuración de Parámetros</em>.</td></tr>
+        <tr><td>Actualización de las tablas terminada (las cuatro tareas sin error)</td><td>Además: <em>Datos Calculados</em> y <em>Algoritmo de Ubicación</em>.</td></tr>
+        <tr><td>Algoritmo ejecutado (hay ubicaciones)</td><td>Además: <em>Resultado de Ubicaciones</em>.</td></tr>
+    </tbody>
+</table>
+<p>
+    El programa comprueba la situación del proyecto cada vez que cambia de pantalla. Si vuelve a importar datos con éxito, las
+    opciones de cálculo y resultados vuelven a quedar en gris hasta que repita la actualización y el algoritmo.
+</p>
+
+<h3>Cómo usar esta ayuda</h3>
+<ul>
+    <li>El enlace <strong><i class="fas fa-question-circle" aria-hidden="true"></i> Ayuda</strong> de la barra superior del programa abre, en otra pestaña, la página de ayuda de la pantalla en la que está.</li>
+    <li>El menú de la izquierda recorre todas las páginas de la ayuda en el orden del flujo de trabajo.</li>
+    <li>Consulte también el <a href="@Url.Action("Variables", "Help")">glosario de variables</a> (qué significa cada dato) y la página de <a href="@Url.Action("Mensajes", "Help")">mensajes y soluciones</a>.</li>
+</ul>
+
+<h3>Contacto y soporte</h3>
+<p>
+    DIMENSIA Ingeniería. Ctra. Boadilla, 22, 28220 Majadahonda (Madrid).<br />
+    Tel. 91 639 8200 · Móvil 630 930 667 · Soporte: soporte&#64;dimensia.es · Ventas: ventas&#64;dimensia.es
+</p>

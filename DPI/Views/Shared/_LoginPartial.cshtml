@@ -1,0 +1,32 @@
+﻿@using Microsoft.AspNet.Identity
+@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "form-row" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <li class="nav-item">
+            <a class="nav-link nav-link-top" href="javascript:document.getElementById('logoutForm').submit()">
+                <i class="fas fa-sign-out "></i>
+                Salir
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link nav-link-top" href="~/Manage/ChangePassword" rel="noopener">
+                <i class="fas fa-badge-check "></i>
+                @User.Identity.GetUserName()
+            </a>
+        </li>
+    }
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link  nav-link-top" href="~/Account/Login" rel="noopener">
+            <i class="fas fa-sign-in "></i>
+            Entrar
+        </a>
+    </li>
+
+}

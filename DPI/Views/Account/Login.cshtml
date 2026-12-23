@@ -1,0 +1,59 @@
+@using DPI.Models
+@model LoginViewModel
+@{
+    ViewBag.Title = "Acceso a DPI";
+}
+
+<h2>@ViewBag.Title.</h2>
+<div class="row">
+    <div class="col-md-8">
+        <section id="loginForm">
+            @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                <h4>Utilice una cuenta local para iniciar sesi&oacute;n.</h4>
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="form-group">
+                    <label class="col-md-2 control-label" for="UserName">Usuario</label>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(m => m.UserName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-md-2 control-label" for="Password">Contrase&ntilde;a</label>
+                    <div class="col-md-10 input-group">
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", id = "password" })
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="button" id="btnShowPassword" data-toggle="tooltip" data-placement="top" title="Ver contrase&ntilde;a"><i class="fa fa-eye"></i></button>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="offset-md-2 col-md-10">
+                        <input type="submit" value="Iniciar sesi&oacute;n" class="btn btn-primary" />
+                    </div>
+                </div>
+
+            }
+        </section>
+    </div>
+
+</div>
+
+
+<script>
+    window.onload = function() {
+        $('#btnShowPassword').on('mousedown',
+            function() {
+                $('#password').attr('type', 'text');
+            });
+        $('#btnShowPassword').on('mouseup mouseleave',
+            function() {
+                $('#password').attr('type', 'password');
+            });
+    }
+</script>

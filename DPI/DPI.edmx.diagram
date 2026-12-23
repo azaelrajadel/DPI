@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="137d3bcbebc8496da184e61c69e0897c" Name="Diagram1" ZoomLevel="87">
+        <EntityTypeShape EntityType="DPIModel.CalcIncidenciaConjunta" Width="1.5" PointX="3" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="DPIModel.Pedido" Width="1.5" PointX="3" PointY="3.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DPIModel.RowData" Width="1.5" PointX="5.375" PointY="0.75" />
+        <EntityTypeShape EntityType="DPIModel.Articulo" Width="1.5" PointX="0.75" PointY="2" />
+        <AssociationConnector Association="DPIModel.FK_CalcIncidenciaConjunta_Articulo" />
+        <AssociationConnector Association="DPIModel.FK_Pedido_Articulo" />
+        <EntityTypeShape EntityType="DPIModel.Parametros" Width="1.5" PointX="5.375" PointY="3.75" />
+        <EntityTypeShape EntityType="DPIModel.IndicadoresRelMixtas" Width="1.5" PointX="7.875" PointY="0.875" />
+        <EntityTypeShape EntityType="DPIModel.IndicadoresTop20" Width="1.5" PointX="7.875" PointY="3.375" />
+        <EntityTypeShape EntityType="DPIModel.qRowData" Width="1.5" PointX="0.75" PointY="6.75" />
+        <EntityTypeShape EntityType="DPIModel.qArticulo" Width="1.5" PointX="2.5" PointY="6.75" />
+        <EntityTypeShape EntityType="DPIModel.Proyecto" Width="1.5" PointX="10.375" PointY="2" />
+        <AssociationConnector Association="DPIModel.FK_Articulo_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_CalcIncidenciaConjunta_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_IndicadoresRelMixtas_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_IndicadoresTop20_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_Parametros_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_Pedido_Proyecto" />
+        <AssociationConnector Association="DPIModel.FK_RowData_Proyecto" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

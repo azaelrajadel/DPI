@@ -1,0 +1,63 @@
+﻿
+@{
+    bool conSesion = Request.IsAuthenticated;
+    // Nivel del menú del proyecto activo (MenuProyecto): 0 sin proyecto; 1 abierto; 2 con datos calculados; 3 con ubicaciones.
+    // [ProyectoActivo] lo recalcula en cada petición y lo deja en Context.Items (también con sesión de solo lectura,
+    // p. ej. Warehouse); en el resto de pantallas (Proyecto, inicio) se usa el de la sesión.
+    object nivel = Context.Items["opMenu"] ?? Session["opMenu"];
+    int opMenu = conSesion && nivel is int ? (int)nivel : 0;
+    bool n1 = opMenu >= 1, n2 = opMenu >= 2, n3 = opMenu >= 3;
+    string estado = conSesion ? "" : "disabled";
+}
+@helper Opcion(bool habilitada, string url, string id, string icono, string texto)
+{
+    <a aria-disabled="@(habilitada ? null : "true")" tabindex="@(habilitada ? null : "-1")" href="@(habilitada ? url : null)" id="@id" class="list-group-item list-group-item-action bg-light @(habilitada ? "" : "disabled")">
+        <i class="@icono"></i>
+        @texto
+    </a>
+}
+@helper Grupo(bool habilitado, string destino, string id, string icono, string texto)
+{
+    <a aria-disabled="@(habilitado ? null : "true")" tabindex="@(habilitado ? null : "-1")" href="@(habilitado ? "#" + destino : null)" data-toggle="collapse" aria-expanded="false" class="list-group-item list-group-item-action bg-light @(habilitado ? "" : "disabled") dropdown-toggle" id="@id">
+        <i class="@icono"></i>
+        @texto
+    </a>
+}
+
+<ul class="list-unstyled components sidebar-nav" id="sidebar_menu">
+    <li>
+        <a aria-disabled="@(conSesion ? null : "true")" tabindex="@(conSesion ? null : "-1")" href="@(conSesion ? Url.Content("~/Proyecto/Index") : null)" id="proy-child1" class="list-group-item list-group-item-action bg-light @(estado)">
+            <i class="fas fa-folder-open"></i>
+            Proyectos
+        </a>
+    </li>
+    <li>
+        @Grupo(n1, "inicialesSubmenu", "iniciales-parent", "fas fa-warehouse-alt", "Datos Iniciales")
+        <ul class="collapse list-unstyled" id="inicialesSubmenu">
+            <li>@Opcion(n1, Url.Content("~/Articulo/Index"), "art-child1", "fas fa-file-excel", "1. Maestro de Artículos")</li>
+            <li>@Opcion(n1, Url.Content("~/RowData/Datos"), "rwdImp-child1", "fas fa-file-csv", "2. RowData de Pedidos")</li>
+            <li>@Opcion(n1, Url.Content("~/Warehouse/Actualizar"), "wAct-child1", "fas fa-database", "3. Actualización de las Tablas del Sistema")</li>
+        </ul>
+    </li>
+    <li>
+        @Opcion(n1, Url.Content("~/Parametros/Index"), "par-child1", "fas fa-cogs", "Configuración de Parámetros")
+    </li>
+    <li>
+        @Grupo(n2, "resDatosSubmenu", "resDatos-parent", "fas fa-warehouse-alt", "Datos Calculados")
+        <ul class="collapse list-unstyled" id="resDatosSubmenu">
+            <li>@Opcion(n2, Url.Content("~/Articulo/Resumen"), "res-child1", "fas fa-sigma", "Total de Ventas y Pedidos por Artículos")</li>
+            <li>@Opcion(n2, Url.Content("~/RowData/Relaciones"), "mat-child1", "fas fa-project-diagram", "Matriz de Relaciones entre Artículos")</li>
+            <li>@Opcion(n2, Url.Content("~/RowData/Resumen"), "resRD-child1", "fas fa-table", "Datos Significativos")</li>
+        </ul>
+    </li>
+    <li>
+        @Opcion(n2, Url.Content("~/Warehouse/Ubicar"), "dat-child1", "fas fa-dna", "Algoritmo de Ubicación")
+    </li>
+    <li>
+        @Opcion(n3, Url.Content("~/Warehouse/Ubicaciones"), "ubi-child1", "fas fa-poll", "Resultado de Ubicaciones")
+    </li>
+
+    @*<li>
+        @Opcion(n3, Url.Content("~/Warehouse/Comparativa"), "comp-child1", "fas fa-compress-arrows-alt", "Comparativa de Resultados")
+    </li>*@
+</ul>

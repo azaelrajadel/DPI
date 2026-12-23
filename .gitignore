@@ -1,0 +1,54 @@
+# --- Resultados de compilacion y herramientas de Visual Studio ---
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+[Tt]est[Rr]esult*/
+
+# --- NuGet (se restaura con packages.config al compilar) ---
+packages/
+*.nupkg
+
+# --- Secretos y configuracion local: usar las plantillas *.example ---
+# (llevan contrasenas de SQL Server; igual que en Dimodu y DiAlma)
+DPI/Web.config
+DPI.Tests/app.config
+
+# --- Datos de clientes y ficheros pesados: NO se suben ---
+# En Content/Files solo se versiona la plantilla de exportacion a Excel (Ubicaciones.xlsx) y FormatFile.xml.
+DPI/Content/Files/*
+!DPI/Content/Files/Ubicaciones.xlsx
+!DPI/Content/Files/FormatFile.xml
+# Ficheros de datos de prueba generados (se regeneran con DatosPrueba/Generar-DatosPrueba.ps1)
+DatosPrueba/*.csv
+DatosPrueba/*.xlsx
+# Ficheros temporales de importacion y log local de la aplicacion
+DPI/App_Data/Importaciones/
+DPI/App_Data/ConsoleLog.txt
+
+# --- Copias de seguridad, comprimidos y material fuera del codigo fuente ---
+*.rar
+*.zip
+*.bak
+*.bak_*
+*.bak.*
+**/_bak_accesos/
+# Dibujos de AutoCAD de proyectos de clientes y notas sueltas (no forman parte de la aplicacion)
+Dibujos/
+OTRAS FUNCIONALIDADES/
+
+# --- Herramientas de IA / agentes locales y cuaderno de trabajo temporal ---
+.claude/
+.claude-flow/
+.swarm/
+.mcp.json
+# Material de proceso de los agentes (diferencias y encargos); se conservan los informes, el diseno y los planes
+docs/superpowers/sdd/packages/
+docs/superpowers/sdd/briefs/
+
+# Marcas de descarga de Windows (Zone.Identifier) que se colaron en copias antiguas
+*Zone.Identifier*

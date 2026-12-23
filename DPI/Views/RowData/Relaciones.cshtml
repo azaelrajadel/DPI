@@ -1,0 +1,299 @@
+﻿@model DPI.ViewModel.MatrizCoincidencia
+
+@{
+    ViewBag.Title = "Matriz de Coincidencia";
+
+}
+
+<h2>Matriz de Coincidencia</h2>
+
+<br>
+
+<div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+    <p class="mb-0"><strong>Valor de Relación Fuerte:</strong> @Model.valorRelFuerte.ToString("N0")</p>
+    <p class="mb-0"><strong>Índice Porcentual Establecido:</strong> @Model.indPorcentual %</p>
+</div>
+
+<div id="loadingPanel" class="alert alert-info" role="alert">
+    <strong>Construyendo matriz...</strong> Este proceso puede tardar unos minutos. Por favor, espere.
+    <div class="progress mt-2">
+        <div id="loadingProgress" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="table table-relacion table-bordered table-striped" style="visibility: visible;">
+        <thead>
+            <tr>
+                <th class="sticky-corner"><img class="img-matriz" src="~/Content/Images/matriz.jpg" alt="Imagen Matriz"></th>
+                @for (int j = 0; j < Model.Columnas.Count; j++)
+                {
+                    <th class="sticky-top" title="@Model.Columnas[j]">
+                        @Model.Columnas[j]
+                        <span class="tooltip">@Model.Columnas[j]</span>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+</div>
+
+<div id="errorMessage" class="alert alert-danger" style="display: none;">
+    Ocurrió un problema al cargar los datos. Por favor, inténtelo nuevamente más tarde.
+</div>
+
+@section Styles {
+    <style>
+        html, body, .main-content {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            max-height: 80vh;
+            max-width: 100%;
+        }
+
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            height: 100%;
+            transition: all 0.3s ease-in-out;
+        }
+
+            .table th, .table td {
+                padding: 4px;
+                font-size: 0.9em;
+                border: 1px solid #ddd;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .table th {
+                background-color: #f8f9fa;
+                position: relative;
+            }
+
+            .table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                writing-mode: vertical-lr;
+                text-orientation: mixed;
+                height: 200px;
+                vertical-align: bottom;
+                padding-bottom: 20px;
+            }
+
+            .table tbody th {
+                position: sticky;
+                left: 0;
+                z-index: 1;
+                min-width: 200px; /* Aumenta este valor para hacer los encabezados más anchos */
+                max-width: 250px;
+            }
+
+            .table thead th:first-child {
+                z-index: 3;
+                left: 0;
+            }
+
+            .table td {
+                max-width: 100px;
+            }
+
+        .relacion-fuerte {
+            color: red;
+            font-weight: bold;
+        }
+
+
+        /* Tooltip styles */
+        .table th {
+            position: relative;
+        }
+
+            .table th .tooltip {
+                /*visibility: hidden;
+                opacity: 0;*/
+                visibility: visible;
+                opacity: 1;
+                position: absolute;
+                background-color: #f8f9fa;
+                border: 1px solid #ddd;
+                padding: 5px;
+                z-index: 1000;
+                white-space: normal;
+                max-width: 200px;
+                word-wrap: break-word;
+                pointer-events: none;
+                transition: opacity 0.3s;
+            }
+
+            .table th:hover .tooltip {
+                /*visibility: visible;
+                opacity: 1;*/
+                display: block;
+            }
+
+        .table thead th .tooltip {
+            writing-mode: horizontal-tb;
+            top: 100%;
+            left: 0;
+        }
+
+        .table tbody th .tooltip {
+            top: 0;
+            left: 100%;
+        }
+
+        .tooltip-inner {
+            background-color: #7D7F7C !important; /* Gris intenso */
+            color: #ffffff; /* Texto blanco para contraste */
+        }
+
+        /* Flecha del tooltip */
+        .tooltip.bs-tooltip-auto[x-placement^=top] .arrow::before,
+        .tooltip.bs-tooltip-top .arrow::before {
+            border-top-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=right] .arrow::before,
+        .tooltip.bs-tooltip-right .arrow::before {
+            border-right-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=bottom] .arrow::before,
+        .tooltip.bs-tooltip-bottom .arrow::before {
+            border-bottom-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=left] .arrow::before,
+        .tooltip.bs-tooltip-left .arrow::before {
+            border-left-color: #7D7F7C !important;
+        }
+
+        img-matriz {
+            width: 50px;
+            height: 50px;
+            object-fit: cover; /* Para mantener la proporción */
+        }
+        
+    </style>
+
+}
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            
+            var table = $('table');
+            var headerRow = table.find('thead tr');
+
+            table.scroll(function () {
+                headerRow.css('transform', 'translateY(' + this.scrollTop + 'px)');
+            });
+
+
+            // Inicializar todos los tooltips al cargar la página
+            $('.table th').tooltip({
+                container: 'body',
+                placement: 'auto',
+                trigger: 'manual'
+            });
+
+            // Mostrar el tooltip manualmente en el hover
+            $('.table th').hover(function () {
+                $(this).tooltip('show');
+            }, function () {
+                $(this).tooltip('hide');
+            });
+
+
+            @*var totalRows = @Model.Datos.GetLength(0);*@
+            var totalRows = @Model.Columnas.Count;
+            var rowsPerBatch = 50;
+            var currentIndex = 0;
+
+            function loadMoreRows() {
+                $.ajax({
+                    url: '@Url.Action("RenderTableRows", "RowData")',
+                    data: { startIndex: currentIndex, count: rowsPerBatch },
+                    success: function (data) {
+                        // Si la carga falla el servidor responde JSON { success: false, message } (o, desde el filtro de
+                        // proyecto activo, { Success: false, ActionMessage }): se muestra como texto y se deja de cargar.
+                        if (esRespuestaDeError(data)) {
+                            $('#errorMessage').text(mensajeErrorFilas(data)).show();
+                            $('#loadingPanel').hide();
+                            return;
+                        }
+                        $('#tableBody').append(data);
+                        currentIndex += rowsPerBatch;
+                        var progress = Math.min((currentIndex / totalRows) * 100, 100);
+                        $('#loadingProgress').css('width', progress + '%').attr('aria-valuenow', progress).text(progress.toFixed(0) + '%');
+
+                        // Inicializar todos los tooltips al cargar la página
+                        $('.table th').tooltip({
+                            container: 'body',
+                            placement: 'auto',
+                            trigger: 'manual'
+                        });
+
+                        // Mostrar el tooltip manualmente en el hover
+                        $('.table th').hover(function () {
+                            $(this).tooltip('show');
+                        }, function () {
+                            $(this).tooltip('hide');
+                        });
+
+                        if (currentIndex < totalRows) {
+                            setTimeout(loadMoreRows, 100);
+                        } else {
+                            $('#loadingPanel').hide();
+                        }
+                    },
+                    error: function (xhr) {
+                        $('#errorMessage').text(mensajeErrorFilas(xhr && xhr.responseJSON)).show();
+                        $('#loadingPanel').hide();
+                    }
+                });
+            }
+
+            function esRespuestaDeError(data) {
+                return !!data && typeof data === 'object' && (data.success === false || data.Success === false);
+            }
+
+            // Mensaje del servidor si lo hay (message, ErrorMessage o ActionMessage); si no, el genérico.
+            function mensajeErrorFilas(respuesta) {
+                return mensajeDeRespuesta(respuesta, "Ocurrió un error al cargar los datos.");
+            }
+
+            loadMoreRows();
+            
+        });
+
+        //window.addEventListener('load', function () {
+        //    document.querySelector('#loadingPanel').style.visibility = 'hidden';
+        //    document.querySelector('.table').style.visibility = 'visible';
+        //});
+
+        
+    </script>
+}
+
+
+
+
+

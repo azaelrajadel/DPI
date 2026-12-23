@@ -1,0 +1,32 @@
+﻿@* Menú lateral de la ayuda (como el de Dimodu y DiAlma): secciones con un enlace por página de ayuda, en el orden del
+   flujo de trabajo. La página actual, resaltada. *@
+@{
+    string actual = ((ViewContext.RouteData.Values["action"] as string) ?? "Index").ToLowerInvariant();
+    Func<string, string> clase = accion => "list-group-item list-group-item-action bg-light" + (actual == accion.ToLowerInvariant() ? " selected-menu-item" : "");
+}
+<ul class="list-unstyled components sidebar-nav" id="sidebar_menu_ayuda">
+    <li class="px-3 pt-2 small text-muted text-uppercase">General</li>
+    <li><a href="@Url.Action("Index", "Help")" class="@clase("Index")"><i class="fas fa-home fa-fw" aria-hidden="true"></i> Inicio y flujo de trabajo</a></li>
+
+    <li class="px-3 pt-3 small text-muted text-uppercase">Proyecto</li>
+    <li><a href="@Url.Action("Proyectos", "Help")" class="@clase("Proyectos")"><i class="fas fa-folder-open fa-fw" aria-hidden="true"></i> Proyectos</a></li>
+
+    <li class="px-3 pt-3 small text-muted text-uppercase">Datos iniciales</li>
+    <li><a href="@Url.Action("Maestro", "Help")" class="@clase("Maestro")"><i class="fas fa-file-excel fa-fw" aria-hidden="true"></i> 1. Maestro de Artículos</a></li>
+    <li><a href="@Url.Action("RowData", "Help")" class="@clase("RowData")"><i class="fas fa-file-csv fa-fw" aria-hidden="true"></i> 2. RowData de Pedidos</a></li>
+    <li><a href="@Url.Action("Importacion", "Help")" class="@clase("Importacion")"><i class="fas fa-file-import fa-fw" aria-hidden="true"></i> Estructura de los ficheros</a></li>
+    <li><a href="@Url.Action("Actualizar", "Help")" class="@clase("Actualizar")"><i class="fas fa-database fa-fw" aria-hidden="true"></i> 3. Actualización de las Tablas</a></li>
+
+    <li class="px-3 pt-3 small text-muted text-uppercase">Configuración</li>
+    <li><a href="@Url.Action("Parametros", "Help")" class="@clase("Parametros")"><i class="fas fa-cogs fa-fw" aria-hidden="true"></i> Configuración de Parámetros</a></li>
+
+    <li class="px-3 pt-3 small text-muted text-uppercase">Cálculo y resultados</li>
+    <li><a href="@Url.Action("DatosCalculados", "Help")" class="@clase("DatosCalculados")"><i class="fas fa-table fa-fw" aria-hidden="true"></i> Datos Calculados</a></li>
+    <li><a href="@Url.Action("Algoritmo", "Help")" class="@clase("Algoritmo")"><i class="fas fa-dna fa-fw" aria-hidden="true"></i> Algoritmo de Ubicación</a></li>
+    <li><a href="@Url.Action("Resultados", "Help")" class="@clase("Resultados")"><i class="fas fa-poll fa-fw" aria-hidden="true"></i> Resultado de Ubicaciones</a></li>
+
+    <li class="px-3 pt-3 small text-muted text-uppercase">Consulta</li>
+    <li><a href="@Url.Action("Variables", "Help")" class="@clase("Variables")"><i class="fas fa-book fa-fw" aria-hidden="true"></i> Glosario de variables</a></li>
+    <li><a href="@Url.Action("Mensajes", "Help")" class="@clase("Mensajes")"><i class="fas fa-comment-alt fa-fw" aria-hidden="true"></i> Mensajes y soluciones</a></li>
+
+</ul>

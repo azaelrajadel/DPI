@@ -1,0 +1,74 @@
+﻿@{
+    ViewBag.Title = "3. Actualización de las Tablas del Sistema";
+}
+<h2>3. Actualización de las Tablas del Sistema</h2>
+<hr />
+
+<h3>Para qué sirve</h3>
+<p>
+    Prepara los datos importados para poder consultarlos y calcular las ubicaciones: relaciona cada línea del RowData con
+    su artículo del maestro, obtiene las ventas y el número de pedidos de cada artículo, las coincidencias entre artículos
+    (cuántas veces se piden juntos) y los indicadores que se ven en <em>Datos Calculados</em>.
+    Menú: <em>Datos Iniciales &gt; 3. Actualización de las Tablas del Sistema</em>.
+</p>
+
+<h3>Requisitos</h3>
+<ul>
+    <li>Un proyecto abierto con el <a href="@Url.Action("Maestro", "Help")">maestro de artículos</a> y el <a href="@Url.Action("RowData", "Help")">RowData de pedidos</a> ya importados.</li>
+    <li>Hay que repetir la actualización <strong>cada vez que se vuelve a importar</strong> el maestro o el RowData (al importar se borran los datos calculados).</li>
+</ul>
+
+<h3>Cómo se hace</h3>
+<ol>
+    <li>Pulse <strong><i class="fa fa-save" aria-hidden="true"></i> Iniciar Actualización</strong>. El botón se desactiva y aparece «Actualizando. El proceso puede tardar unos minutos...».</li>
+    <li>El programa ejecuta las cuatro tareas de la tabla, una detrás de otra. No cierre la página ni cambie de pantalla hasta que terminen.</li>
+    <li>Cuando las cuatro tareas tienen el icono <i class="fas fa-check" aria-hidden="true"></i>, la actualización ha terminado y el botón vuelve a estar disponible.</li>
+    <li>Si alguna línea del RowData tiene un código de producto que no está en el maestro, debajo de la tabla aparece un aviso como «25 líneas de RowData se han descartado porque su código de producto no está en el Maestro de Artículos.» (o «1 línea de RowData se ha descartado...»). Si no hay descartes, no aparece nada.</li>
+    <li>Al cambiar de pantalla, el menú habilita <em>Datos Calculados</em> y <em>Algoritmo de Ubicación</em>. Solo se habilitan si las cuatro tareas han terminado bien: si alguna falla, siguen en gris (aunque las anteriores hayan terminado) hasta que repita la actualización completa.</li>
+</ol>
+
+<h3>La tabla de tareas</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Item</th><th scope="col">Tarea</th><th scope="col">Qué hace (para el usuario)</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>Actualizar Tabla de Pedidos</td><td>Relaciona las líneas del RowData con los artículos del maestro. Las líneas con códigos que no están en el maestro se descartan (al terminar se indica cuántas) y las líneas repetidas del mismo pedido, artículo y fecha se suman.</td></tr>
+        <tr><td>2</td><td>Actualizar Ventas y Líneas</td><td>Obtiene, para cada artículo, sus ventas (unidades) y el número de pedidos en los que aparece.</td></tr>
+        <tr><td>3</td><td>Actualizar Relaciones entre Productos</td><td>Calcula las relaciones entre productos (coincidencias). Suele ser la tarea más larga.</td></tr>
+        <tr><td>4</td><td>Actualizar Indicadores</td><td>Prepara los datos significativos: artículos de mayores ventas (referencias A) y relaciones fuertes.</td></tr>
+    </tbody>
+</table>
+<p>Iconos de la columna <em>Estado</em>:</p>
+<ul>
+    <li><i class="fas fa-hourglass-start" aria-hidden="true"></i> reloj de arena: tarea pendiente.</li>
+    <li><i class="fas fa-hourglass-half fa-spin" aria-hidden="true"></i> reloj de arena girando: tarea en curso.</li>
+    <li><i class="fas fa-check" aria-hidden="true"></i> marca: tarea terminada.</li>
+</ul>
+
+<h3>Cuánto tarda</h3>
+<p>
+    Depende del tamaño de los datos: con un RowData de cientos de miles de líneas y miles de artículos puede tardar
+    <strong>varios minutos</strong>. Es normal que una tarea permanezca un rato con el reloj girando.
+</p>
+
+<h3>Si algo va mal</h3>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Mensaje</th><th scope="col">Qué significa y qué hacer</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>Error en la tarea «<em>tarea</em>»: No se ha podido completar la tarea. Vuelva a pulsar «Iniciar Actualización» para repetir la actualización; si el error se repite, consulte con el administrador.</td>
+            <td>
+                Ha fallado esa tarea (su fila queda con un aspa roja) y la actualización se detiene; el botón vuelve a estar
+                disponible. <em>Datos Calculados</em> y <em>Algoritmo de Ubicación</em> siguen en gris hasta que las cuatro tareas
+                terminen bien. Pulse de nuevo <em>Iniciar Actualización</em>. Si se repite, compruebe que el maestro y el
+                RowData están importados (pantallas 1 y 2 con <em>Total de líneas</em> mayor que 0) y que no hay otro proceso en
+                curso en el proyecto; si persiste, contacte con soporte.
+            </td>
+        </tr>
+    </tbody>
+</table>
+<div class="alert alert-info">
+    <i class="fas fa-lightbulb" aria-hidden="true"></i>
+    Después de actualizar, revise <a href="@Url.Action("DatosCalculados", "Help")">Total de Ventas y Pedidos por Artículos</a>:
+    y el aviso de líneas descartadas: si muchos artículos tienen ventas 0 o hay muchas líneas descartadas, probablemente los códigos no coinciden entre el maestro y el RowData
+    (ver <a href="@Url.Action("Importacion", "Help")#relacion">cómo se relacionan los ficheros</a>).
+</div>

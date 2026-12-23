@@ -1,0 +1,18 @@
+﻿@model DPI.ViewModel.TableRowsViewModel
+@foreach (var row in Model.Rows)
+{
+<tr>
+    <th class="sticky-left" title="@Model.Columnas[row.Index]">@Model.Columnas[row.Index]
+        <span class="tooltip">@Model.Columnas[row.Index]</span>
+    </th>
+
+    @for (int j = 0; j < row.Data.Length; j++)
+    {
+    <td align="center" class="@(row.Data[j] >= Model.ValorRelFuerte ? "relacion-fuerte" : "")">
+        @row.Data[j].ToString("N0")
+    </td>
+    }
+
+</tr>
+}
+

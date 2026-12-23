@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "Proyectos";
+}
+<h2>Proyectos</h2>
+<hr />
+
+<h3>¿Qué es un proyecto?</h3>
+<p>
+    Un proyecto es un <strong>estudio de ubicación completo</strong>: guarda sus datos generales, el maestro de artículos,
+    el RowData de pedidos, los parámetros, los datos calculados y las ubicaciones resultantes. Puede tener varios proyectos
+    (por ejemplo, uno por almacén o varias versiones del mismo estudio) y cada uno es independiente de los demás.
+</p>
+<p>
+    Para trabajar con los datos hay que tener un proyecto <strong>abierto</strong>. Mientras no haya ninguno abierto, el
+    menú solo deja usar <em>Proyectos</em>; si intenta entrar en otra pantalla, el programa le lleva al listado de proyectos
+    («Seleccione un proyecto»).
+</p>
+
+<h3>La pantalla Proyectos</h3>
+<p>Se abre desde la opción <em>Proyectos</em> del menú. Muestra una tabla con los proyectos, el más reciente primero:</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué muestra</th></tr></thead>
+    <tbody>
+        <tr><td>Nombre</td><td>Nombre del proyecto. Pulse sobre él para abrirlo. El proyecto abierto aparece en <strong>negrita</strong> y su nombre lleva a sus datos generales.</td></tr>
+        <tr><td>Cliente</td><td>Cliente para el que se hace el estudio.</td></tr>
+        <tr><td>Elaborado por</td><td>Persona que prepara el estudio.</td></tr>
+        <tr><td>Aprobado por</td><td>Persona que lo aprueba.</td></tr>
+        <tr><td>Fecha</td><td>Fecha de creación del proyecto (dd/mm/aaaa).</td></tr>
+        <tr><td>Abrir/Modificar</td><td>Icono de carpeta <i class="fa fa-folder-open" aria-hidden="true"></i>: abre el proyecto. En el proyecto ya abierto, icono de lápiz <i class="fa fa-edit" aria-hidden="true"></i>: modifica sus datos generales.</td></tr>
+        <tr><td>Copiar</td><td>Icono <i class="fa fa-copy" aria-hidden="true"></i>: crea una copia del proyecto.</td></tr>
+        <tr><td>Eliminar</td><td>Icono <i class="fa fa-times" aria-hidden="true"></i>: elimina el proyecto y todos sus datos.</td></tr>
+    </tbody>
+</table>
+<p>Si todavía no hay ninguno verá: «No hay proyectos. Cree uno nuevo para empezar.»</p>
+<div class="alert alert-info">
+    <i class="fas fa-users" aria-hidden="true"></i>
+    <strong>Visibilidad:</strong> el listado muestra los proyectos de <strong>todos los usuarios de su empresa</strong>, no
+    solo los suyos. Cualquier compañero puede abrirlos, modificarlos, copiarlos o eliminarlos. Los usuarios de otras empresas
+    no los ven.
+</div>
+
+<h3>Crear un proyecto nuevo</h3>
+<ol>
+    <li>En la pantalla <em>Proyectos</em>, pulse <strong><i class="fa fa-plus" aria-hidden="true"></i> Nuevo proyecto</strong>. Si ya tenía otro proyecto abierto, el programa pregunta: «Esta acción abandonará el proyecto actual. ¿Desea continuar?» (el otro proyecto no se pierde: solo se cierra).</li>
+    <li>Rellene los datos generales (vienen con valores de ejemplo que puede cambiar).</li>
+    <li>Pulse <strong>Aceptar</strong>. Verá «Se ha creado y abierto el proyecto.»: el proyecto queda abierto, con los parámetros por defecto, y se habilitan las opciones de <em>Datos Iniciales</em> y <em>Configuración de Parámetros</em>.</li>
+</ol>
+<p><strong>Cancelar</strong> vuelve al listado sin crear nada.</p>
+
+<h4>Campos de los datos generales</h4>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Campo</th><th scope="col">Obligatorio</th><th scope="col">Longitud máxima</th><th scope="col">Valor por defecto al crear</th><th scope="col">Para qué sirve</th></tr></thead>
+    <tbody>
+        <tr><td>Nombre</td><td>Sí</td><td>50 caracteres</td><td>Proyecto 1</td><td>Identifica el proyecto en el listado. Conviene que sea descriptivo (p. ej. «Almacén Norte 2024»).</td></tr>
+        <tr><td>Cliente</td><td>Sí</td><td>50 caracteres</td><td>Cliente 1</td><td>Cliente o almacén para el que se hace el estudio.</td></tr>
+        <tr><td>Elaborado por</td><td>No</td><td>50 caracteres</td><td>Proyectista 1</td><td>Autor del estudio.</td></tr>
+        <tr><td>Aprobado por</td><td>No</td><td>50 caracteres</td><td>Jefe de Dpto 1</td><td>Responsable que lo aprueba.</td></tr>
+    </tbody>
+</table>
+<p>
+    La <strong>fecha</strong> la pone el programa al crear el proyecto. Si deja vacío el nombre o el cliente verá
+    «El nombre es obligatorio» o «El cliente es obligatorio» junto al campo y el aviso «Existen errores en los datos
+    introducidos.».
+</p>
+
+<h3>Abrir un proyecto</h3>
+<p>
+    Pulse el nombre del proyecto o su icono de carpeta. Si había otro abierto, confirme el aviso «Esta acción abandonará el
+    proyecto actual. ¿Desea continuar?». Verá «Se ha abierto el proyecto.» y el menú se habilita según lo que tenga hecho ese
+    proyecto (ver <a href="@Url.Action("Index", "Help")#menu">niveles del menú</a>).
+</p>
+
+<h3>Modificar los datos generales</h3>
+<p>
+    En el proyecto abierto, pulse su nombre (en negrita) o el icono de lápiz. Cambie los datos y pulse <strong>Aceptar</strong>:
+    «Se han guardado los datos generales del proyecto.». Cambiar los datos generales no afecta a los datos ni a los resultados.
+</p>
+
+<h3>Copiar un proyecto</h3>
+<p>
+    Útil para probar otros parámetros sin perder el estudio original. Pulse el icono de copiar y confirme el aviso
+    «Se creará un nuevo proyecto con toda la información del proyecto <em>X</em>. ¿Desea continuar?».
+</p>
+<ul>
+    <li>La copia se llama como el original seguido de <code>_copia</code> (por ejemplo, <em>Almacén Norte_copia</em>; si el nombre resultante pasa de 50 caracteres se recorta).</li>
+    <li>Copia <strong>todo</strong>: datos generales, maestro, RowData, parámetros, datos calculados y ubicaciones.</li>
+    <li>Mensaje final: «Se ha creado el proyecto <em>X</em>.». Si algo falla: «No se ha podido copiar el proyecto. No se ha creado ninguna copia.».</li>
+</ul>
+
+<h3>Eliminar un proyecto</h3>
+<p>
+    Pulse el icono <i class="fa fa-times" aria-hidden="true"></i> y confirme «¿Está seguro de que desea eliminar el proyecto <em>X</em>? Se borrarán
+    todos sus datos.». Verá «Se ha eliminado el proyecto.». Si era el proyecto abierto, se cierra.
+</p>
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>Cuidado:</strong> la eliminación no se puede deshacer y afecta también a sus compañeros de empresa. Si duda, haga
+    antes una copia.
+</div>
+
+<h3>Procesos en curso</h3>
+<p>
+    Mientras un proyecto está <strong>importando datos</strong> o <strong>ejecutando el algoritmo</strong>, no se puede copiar,
+    eliminar ni volver a importar en él: el programa responde «El proyecto tiene un proceso en curso». Espere a que termine
+    (o detenga el algoritmo) y vuelva a intentarlo.
+</p>
+
+<h3>Otros mensajes</h3>
+<ul>
+    <li>«El proyecto no existe o no tiene acceso a él»: el proyecto se ha eliminado (quizá en otra pestaña o por un compañero) o no es de su empresa. Vuelva al listado.</li>
+    <li>«La sesión ha caducado. Vuelva a iniciar sesión»: pulse <em>Entrar</em> e inicie sesión de nuevo.</li>
+</ul>

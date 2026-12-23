@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "2. RowData de Pedidos";
+}
+<h2>2. RowData de Pedidos</h2>
+<hr />
+
+<p>
+    En esta pantalla se importa el <strong>RowData de pedidos</strong> del proyecto abierto: el histórico de pedidos del
+    almacén, con una línea por cada artículo de cada pedido (fecha, número de pedido, código del artículo y unidades).
+    A partir de él el programa obtiene las ventas de cada artículo y qué artículos se piden juntos.
+    Menú: <em>Datos Iniciales &gt; 2. RowData de Pedidos</em> (requiere un proyecto abierto).
+</p>
+
+<div class="alert alert-info">
+    <i class="fas fa-file-csv" aria-hidden="true"></i>
+    <strong>¿Cómo debe ser el fichero?</strong> Un fichero de texto <strong>.csv</strong> con 4 columnas separadas por punto y
+    coma, en este orden: fecha; pedido; código de producto; unidades, con una línea de cabecera. <strong>No se admiten ficheros
+    de Excel.</strong> Toda la estructura, con ejemplo, reglas y errores frecuentes, en
+    <a href="@Url.Action("Importacion", "Help")#rowdata"><strong>Estructura de los ficheros: RowData de pedidos</strong></a>.
+</div>
+
+<h3>Qué muestra la pantalla</h3>
+<ul>
+    <li>El botón <strong><i class="fas fa-file-import" aria-hidden="true"></i> Importar Datos desde Archivo</strong>.</li>
+    <li>Una tabla con las <strong>5 primeras líneas</strong> del RowData actual, seguida de «...».</li>
+    <li><strong>Total de líneas</strong>: número de líneas de pedido del RowData del proyecto.</li>
+</ul>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Columna</th><th scope="col">Qué es</th><th scope="col">Columna del fichero</th></tr></thead>
+    <tbody>
+        <tr><td>Item</td><td>Número de línea que asigna el programa.</td><td>—</td></tr>
+        <tr><td>Fecha</td><td>Fecha del pedido.</td><td>1ª (Dia pedido)</td></tr>
+        <tr><td>Pedido</td><td>Número o código del pedido.</td><td>2ª (Pedido)</td></tr>
+        <tr><td>Código Producto</td><td>Código del artículo pedido.</td><td>3ª (CodProd)</td></tr>
+        <tr><td>Cantidad(Unds)</td><td>Unidades pedidas.</td><td>4ª (Unidades)</td></tr>
+    </tbody>
+</table>
+
+<h3>Cómo importar el RowData</h3>
+<ol>
+    <li>Prepare el fichero CSV según la <a href="@Url.Action("Importacion", "Help")#rowdata">estructura del RowData</a> y haga la <a href="@Url.Action("Importacion", "Help")#comprobacion">lista de comprobación</a>.</li>
+    <li>Pulse <strong>Importar Datos desde Archivo</strong> y elija el fichero .csv.</li>
+    <li>La importación empieza sola: aparece el panel <em>Estado de la Ejecución de la Importación</em> con una barra de progreso. Primero el programa revisa el fichero entero («En progreso (validando el archivo): <em>N</em>% completado») y después lo importa («En progreso (importando): <em>N</em>% completado»). Con ficheros grandes (cientos de miles de líneas) puede tardar varios minutos; no cierre la página.</li>
+    <li>Al terminar verá <strong>«Importación completada.»</strong>, el <em>Total de líneas</em> actualizado, las primeras líneas en la tabla y el aviso <strong>«El archivo se importó de manera exitosa»</strong>.</li>
+    <li>Compruebe que el <em>Total de líneas</em> coincide con las líneas de datos de su fichero (sin la cabecera ni las líneas en blanco).</li>
+</ol>
+
+<h3>Qué ocurre al importar</h3>
+<ul>
+    <li>Es <strong>todo o nada</strong>: si el fichero tiene algún error, <strong>no se importa nada</strong> y el RowData y los datos calculados anteriores se mantienen.</li>
+    <li>Si no hay errores, el nuevo RowData <strong>sustituye por completo</strong> al anterior del proyecto y se <strong>borran los datos calculados</strong> (también las ventas, los pedidos y las ubicaciones de los artículos, que vuelven a 0): habrá que repetir la <a href="@Url.Action("Actualizar", "Help")">actualización de las tablas</a> y el <a href="@Url.Action("Algoritmo", "Help")">algoritmo</a>.</li>
+    <li>El maestro de artículos y los parámetros se conservan.</li>
+    <li>Las líneas cuyo código de producto <strong>no está en el maestro</strong> se importan, pero se descartan durante la actualización de las tablas (no cuentan para ventas, pedidos ni relaciones). Esa pantalla informa de cuántas líneas se han descartado.</li>
+    <li>No hay botón para detener una importación de RowData en curso: espere a que termine. Si una importación se detiene antes de terminar, el panel muestra «Importación cancelada.» y no cambia nada.</li>
+</ul>
+
+<h3>Si algo va mal</h3>
+<p>
+    Si hay un error, aparece una ventana con el mensaje (pulse <em>Aceptar</em> para cerrarla); el panel de estado también lo
+    muestra, empezando por <code>Error:</code>, la barra indica «Error» y vuelve a aparecer el botón de importar. Si el fichero tiene errores en las líneas, el mensaje indica hasta 10, cada uno con su número
+    de línea (la cabecera es la línea 1) y su causa, por ejemplo:
+</p>
+<pre>Error: El archivo contiene errores y no se ha importado nada; los datos anteriores se mantienen. Línea 3: la fecha «2024-01-02» no tiene el formato dd/mm/aaaa.</pre>
+<p>
+    Corrija esas líneas y vuelva a importar el fichero. Todos los mensajes y su solución están en
+    <a href="@Url.Action("Importacion", "Help")#errores-rowdata">errores frecuentes del RowData</a>. Otros casos:
+</p>
+<table class="table table-sm table-bordered">
+    <thead><tr><th scope="col">Mensaje</th><th scope="col">Qué hacer</th></tr></thead>
+    <tbody>
+        <tr><td>Error: Formato de archivo no soportado.</td><td>El fichero no tiene la extensión <code>.csv</code>. Guárdelo como CSV.</td></tr>
+        <tr><td>Error: El archivo no contiene líneas de datos (está vacío o solo tiene la cabecera).</td><td>Elija el fichero correcto. El RowData anterior se mantiene.</td></tr>
+        <tr><td>Error: El proyecto tiene un proceso en curso.</td><td>Hay una importación o el algoritmo en marcha en este proyecto. Espere a que termine.</td></tr>
+        <tr><td>Error: Error al iniciar la importación.</td><td>Fallo de comunicación con el servidor o sesión caducada. Recargue la página y vuelva a intentarlo; si se repite, contacte con soporte.</td></tr>
+    </tbody>
+</table>

@@ -1,0 +1,473 @@
+﻿@font-face {
+    font-family: 'Univers Condensed Bold';
+    src: url('~/content/fonts/univers-condensed-bold.ttf') format('truetype');
+}
+
+body {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    overflow-x: hidden;
+}
+
+/* Set padding to keep content from hitting the edges */
+.body-content {
+    padding-left: 25px;
+    padding-right: 15px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+.project-name {
+    margin-top: 10px;
+    margin-left: 20px;
+}
+
+.project-open {
+    color: black;
+}
+
+.folder-open {
+    color: rgb(237, 190, 10);
+}
+
+    .folder-open:hover {
+        color: rgb(183, 183, 61);
+    }
+
+.project-edit {
+    color: RGB(30, 90, 130);
+}
+
+
+.project-remove {
+    color: #f22217;
+}
+
+.project-task {
+    color: green;
+}
+
+
+
+label {
+    font-size: 14px;
+}
+
+.invalid-danger {
+    font-size: 14px;
+}
+
+.tab-pane {
+    margin-top: 20px;
+    margin-left: 20px;
+}
+
+.niveles {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.margenes {
+    margin-top: 20px;
+}
+
+.table-number {
+    text-align: center !important;
+}
+
+.table-decimal {
+    text-align: right;
+}
+
+/*Para quitar el tamaño máximo de aquellas cajas de texto que quiero sean grandes*/
+.textoLargo {
+    max-width: 100%;
+}
+
+/*Para alinear las cajas de textos con números a la derecha*/
+.txtNumerico {
+    text-align: right;
+}
+
+/*Para alinear encabezados de columna a la izquierda*/
+.text-left {
+    text-align: left;
+}
+
+.level-row {
+    padding-bottom: 5px;
+    text-align: right;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+    margin: 0;
+}
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+/* CSS for the nav bar */
+a.logo {
+    font-size: 22px;
+    font-weight: 300;
+    color: RGB(255, 255, 255);
+    float: left;
+    margin-top: 0px;
+    margin-left: 10px;
+}
+
+a.sublogo {
+    font-size: 18px;
+    font-weight: 200;
+    color: #f22217;
+    float: left;
+    margin-top: 0px;
+    margin-left: 5px;
+}
+
+a.logo:hover, a.logo:focus {
+    text-decoration: none;
+    outline: none;
+}
+
+a.logo span {
+    color: #e0f6ee;
+}
+
+.lite {
+    color: black !important; /*#e5f0f5*/
+}
+
+.bg-dark {
+    background: rgb(160, 160, 160) !Important; /*rgb(76, 107, 173)*/
+    border-bottom: 1px solid #f1f2f7;
+}
+
+.bg-light-dark {
+    background: rgb(118, 144, 201) !Important;
+    border-bottom: 1px solid #f1f2f7;
+}
+
+.btn-dark {
+    color: rgb(0, 0, 0);
+    background-color: rgb(160, 160,160); /*rgb(76, 107, 173)*/
+    border-color: rgb(140, 140, 140);
+}
+
+    .btn-dark:hover {
+        color: rgb(0, 0, 0);
+        background-color: rgb(140, 140, 140); /*rgb(118, 144, 201)*/
+        border-color: rgb(140, 140, 140);
+    }
+
+
+.btn-primary {
+    color: rgb(255, 255, 255);
+    background-color: RGB(30, 90, 130); /*rgb(237, 190, 10);*/
+    border-color: RGB(80, 80, 80);
+}
+
+    .btn-primary:hover {
+        color: rgb(255, 255, 255);
+        background-color: RGB(160, 160, 160);
+        border-color: RGB(80, 80, 80);
+    }
+
+
+/* CSS for the sidebar */
+#sidebar-wrapper {
+    min-height: 90vh;
+    margin-left: -15rem;
+    -webkit-transition: margin .25s ease-out;
+    -moz-transition: margin .25s ease-out;
+    -o-transition: margin .25s ease-out;
+    transition: margin .25s ease-out;
+}
+
+    #sidebar-wrapper .sidebar-heading {
+        padding: 0.875rem 1.25rem;
+        font-size: 1.2rem;
+        text-align: center;
+    }
+
+    #sidebar-wrapper .list-group {
+        width: 15rem;
+    }
+
+    #sidebar-wrapper ul li .list-group-item {
+        font-size: 14px;
+    }
+
+    #sidebar-wrapper ul li ul li .list-group-item {
+        font-size: 14px;
+        text-align: right !important;
+    }
+
+#page-content-wrapper {
+    min-width: 100vw;
+}
+
+#wrapper.toggled #sidebar-wrapper {
+    margin-left: 0;
+}
+
+a[data-toggle="collapse"] {
+    position: relative;
+}
+
+.dropdown-toggle::after {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+}
+
+@media (min-width: 768px) {
+    #sidebar-wrapper {
+        margin-left: 0;
+    }
+
+    #page-content-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    /*para ocultar la barra de menú lateral*/
+    #wrapper.toggled #sidebar-wrapper {
+        margin-left: -25rem;
+    }
+}
+
+.selected-menu-item {
+    font-weight: bold !Important;
+}
+
+.card-deck .card {
+    padding: 0 !Important;
+}
+
+.card-footer {
+    padding: 10px 1.25rem !Important;
+}
+
+.form-check {
+    padding-left: 1.25rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+}
+
+.form-check-label {
+    font-size: 13px;
+}
+
+.img-label {
+    position: absolute;
+    color: red;
+    background: lightgray;
+    padding: 5px;
+    font-size: 12px;
+    right: 200px;
+    top: 180px;
+}
+
+/* Collapsible cards*/
+.card-header .fa {
+    transition: .3s transform ease-in-out;
+}
+
+.card-header .collapsed .fa {
+    transform: rotate(180deg);
+}
+
+.fa-pull-right {
+    float: right
+}
+
+
+
+#contenedorImagen {
+    position: relative; /*para poder posicionar el texto de forma absoluta*/
+    display: inline-block; /*para que solo ocupe el ancho de la imagen*/
+}
+
+.card-label {
+    position: absolute;
+    border: 1px solid red;
+    color: red;
+    background-color: white;
+    /*width: 50px;*/
+    text-align: center;
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+
+/*Barra de navegación*/
+.nav-link-top {
+    color: rgba(0, 0, 0, 0.5) !important;
+}
+
+    .nav-link-top:hover {
+        color: rgb(0, 0, 0) !important;
+    }
+
+
+    /*Proyecto Seleccionado*/
+#proySeleccionado {
+    background-color: rgb(183, 183, 61);
+}
+
+
+
+
+/*Imagen utilizada como fondo en la pantalla principal*/
+/*#imgPantallaPrincipal1 {
+    background-image: url("Images/Principal.jpg");
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    
+}
+
+#imgPantallaPrincipal2 {
+    background-image: url("Images/Principal.jpg");
+    width: 100%;
+    height: 0;
+    padding-bottom: 60.75%;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    background-position: top center;
+}*/
+
+#imgPantallaPrincipal {
+    background-image: url("Images/Principal.jpg");
+    width: 100%;
+    height: 92vh; /* Usa toda la altura de la ventana */
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center top;
+    /*background-color: rgb(211, 211, 211);*/ /* Color de fondo por si la imagen no cubre todo */
+}
+
+
+
+
+/* para quitar bordes de la unidad de medida*/
+.input-group-text {
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
+
+
+/*ventanas modales*/
+dialog::backdrop {
+    background: rgba(234, 206, 227, 0.9); /*fondo de la ventana principal */
+}
+
+.modalDialog {
+    position: fixed;
+    font-family: Arial, Helvetica, sans-serif;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 99999;
+    opacity: 0;
+    -webkit-transition: opacity 400ms ease-in;
+    -moz-transition: opacity 400ms ease-in;
+    transition: opacity 400ms ease-in;
+    pointer-events: none;
+}
+
+    .modalDialog:target {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modalDialog > div {
+        width: 80%;
+        position: relative;
+        margin: 10% auto;
+        padding: 5px 50px 13px 50px;
+        border-radius: 10px;
+        background: #fff;
+        background: -moz-linear-gradient(#fff, #999);
+        background: -webkit-linear-gradient(#fff, #999);
+        background: -o-linear-gradient(#fff, #999);
+        -webkit-transition: opacity 400ms ease-in;
+        -moz-transition: opacity 400ms ease-in;
+        transition: opacity 400ms ease-in;
+    }
+
+    .modalDialogShort > div {
+        width: 50% !important;
+        
+    }
+
+
+
+.close {
+    background: #606061;
+    color: #FFFFFF;
+    line-height: 25px;
+    position: absolute;
+    right: -12px;
+    text-align: center;
+    top: -10px;
+    width: 24px;
+    text-decoration: none;
+    font-weight: bold;
+    -webkit-border-radius: 12px;
+    -moz-border-radius: 12px;
+    border-radius: 12px;
+    -moz-box-shadow: 1px 1px 3px #000;
+    -webkit-box-shadow: 1px 1px 3px #000;
+    box-shadow: 1px 1px 3px #000;
+}
+
+    .close:hover {
+        background: #00d9ff;
+    }
+
+.div-table-scroll {
+    overflow-y: scroll;
+    height: 250px;
+    
+}
+
+.div-table-BDEstanteria {
+    overflow-y: scroll;
+    overflow-x:hidden;
+    height: 550px;
+}
+
+.info-panel {
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+

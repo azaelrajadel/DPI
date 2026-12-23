@@ -1,0 +1,454 @@
+﻿
+@model int
+
+@using (Html.BeginForm("OptimizeWarehouse", "Warehouse", FormMethod.Post, new { id = "optimizationForm" }))
+{
+    <div class="alert alert-success justify-content-between align-items-center" role="alert" id="inicialStatus" style="display:normal;">
+        <h3>Estado de la Ejecución del Algoritmo de Ubicación</h3>
+        <p id="algoritmoMessage">El algoritmo no se está ejecutando. Para una nueva ejecución presione el botón.</p>
+        <button type="button" class="btn btn-primary" onclick="exeAlgoritmo()">
+            <i class="fas fa-play"></i> Iniciar Ejecución
+        </button>
+        
+    </div>
+
+
+}
+
+    <div class="alert alert-success justify-content-between align-items-center" role="alert" id="optimizationStatus" style="display:none;">
+        <h3>Estado de la Ejecución del Algoritmo de Ubicación</h3>
+        <p id="statusMessage"></p>
+        <div class="progress">
+            <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+        </div>
+        <br>
+
+        <div class="button-container">
+            <div class="left-buttons">
+                <button type="button" class="btn btn-primary" id="botonPausar" onclick="pausarAlgoritmo()">
+                    <i class="fas fa-pause"></i><span class="button-text"> Pausar Ejecución</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="botonContinuar" onclick="continuarAlgoritmo()" style="display:none;">
+                    <i class="fas fa-play"></i><span class="button-text"> Continuar Ejecución</span>
+                </button>
+            </div>
+            <div class="right-button">
+                <button type="button" class="btn btn-primary" id="botonDetener" onclick="confirmarDetener()">
+                    <i class="fa fa-stop"></i><span class="button-text"> Detener Ejecución</span>
+                </button>
+            </div>
+        </div>
+
+
+        <br>
+        <div class="table-container">
+            <table id="maxGlobalTable" class="table table-bordered">
+                <thead>
+                    <tr id="maxGlobalHeader">
+                        @for (int j = 1; j <= Model; j++)
+                        {
+                            <th>@String.Format("Pos {0}", j)</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="maxGlobalValues"></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+@*<div id="optimizationResult" style="display:none;">
+    <h3>Resultados de la Ejecución</h3>
+    <pre id="resultJson"></pre>
+</div>*@
+
+@section Styles {
+    <style>
+        .button-text {
+            margin-left: 3px;
+        } 
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            min-height: 150px;
+            max-height: 250px;
+            display: inline-block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 1.2em; /* Ajusta este valor según el ancho deseado */
+            text-align: right;
+        }
+
+        .tooltip-inner {
+            background-color: #7D7F7C !important;
+            color: #ffffff; /* Texto blanco para mejor contraste */
+        }
+
+        /* Estilos para la flecha del tooltip */
+        .tooltip.bs-tooltip-auto[x-placement^=top] .arrow::before,
+        .tooltip.bs-tooltip-top .arrow::before {
+            border-top-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=right] .arrow::before,
+        .tooltip.bs-tooltip-right .arrow::before {
+            border-right-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=bottom] .arrow::before,
+        .tooltip.bs-tooltip-bottom .arrow::before {
+            border-bottom-color: #7D7F7C !important;
+        }
+
+        .tooltip.bs-tooltip-auto[x-placement^=left] .arrow::before,
+        .tooltip.bs-tooltip-left .arrow::before {
+            border-left-color: #7D7F7C !important;
+        }
+
+        #maxGlobalTable .vertical-text[data-toggle="tooltip"] {
+            cursor: pointer; /* Opcional: Cambia el cursor al pasar por encima */
+        }
+
+        /*Alineación de los botones*/
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .left-buttons {
+            display: flex;
+            gap: 10px; /* Espacio entre los botones de la izquierda */
+        }
+
+        .right-button {
+            margin-left: auto; /* Empuja el botón de la derecha hacia el final del contenedor */
+        }
+
+        
+    </style>
+
+
+}
+
+
+
+@section Scripts {
+
+
+    <script>
+
+        // Clave por proyecto: varias pestañas de la misma sesión con proyectos distintos no se pisan el id.
+        var claveOptimizacion = 'optimizationId_' + '@(System.Web.HttpUtility.JavaScriptStringEncode(Convert.ToString(ViewBag.idProyecto)))';
+        // Id del proceso que sigue esta página (lo usan sondeo, pausar, continuar y detener).
+        var idOptimizacion = localStorage.getItem(claveOptimizacion);
+
+        $(document).ready(function () {
+            checkAlgorithmStatus();
+        });
+
+        // El id no pertenece al proyecto activo (otra pestaña cambió de proyecto) o el proceso ya no existe.
+        function procesoAjeno(result) {
+            localStorage.removeItem(claveOptimizacion);
+            localStorage.removeItem('optimizationStatusVisible');
+            idOptimizacion = null;
+            $('#statusMessage').text(mensajeDeRespuesta(result, 'El proceso pertenece a otro proyecto o ya no existe. Recargue la página.'));
+            $('#botonPausar, #botonContinuar, #botonDetener').prop('disabled', true);
+        }
+
+        // Siempre se pregunta al servidor por el proceso del proyecto activo (sin id): si hay uno en curso se
+        // retoma el sondeo aunque esta pestaña no lo lanzara.
+        function checkAlgorithmStatus() {
+            $.ajax({
+                url: '@Url.Action("OptimizationStatus", "Warehouse")',
+                type: 'GET',
+                cache: false,
+                success: function (result) {
+                    if (!result.id || result.status === "Completado") {
+                        // El algoritmo no está en ejecución, limpiamos el localStorage
+                        localStorage.removeItem(claveOptimizacion);
+                        idOptimizacion = null;
+                        $('#optimizationStatus').hide();
+                        $('#inicialStatus').show();
+                    } else {
+                        // El algoritmo está en ejecución, mostramos el estado y continuamos actualizando
+                        idOptimizacion = result.id;
+                        localStorage.setItem(claveOptimizacion, idOptimizacion);
+                        $('#inicialStatus').hide();
+                        if (result.status === "Pausado") {
+                            $('#botonPausar').hide();
+                            $('#botonContinuar').show();
+                        }
+                        else {
+                            $('#botonPausar').show();
+                            $('#botonContinuar').hide();
+                        }
+                        $('#optimizationStatus').show();
+                        updateStatus(result);
+                        checkStatus(idOptimizacion);
+                    }
+                },
+                error: function () {
+                    // En caso de error, asumimos que el algoritmo no está en ejecución
+                    localStorage.removeItem(claveOptimizacion);
+                    $('#optimizationStatus').hide();
+                }
+            });
+        }
+
+        function updateStatus(result) {
+            $('#statusMessage').text('Estado: ' + result.status + ' | Generación: ' + result.generation.toLocaleString("de-De"));
+            $('#progressBar').css('width', result.progress + '%').attr('aria-valuenow', result.progress).text(result.progress + '%');
+            updateMaxGlobalTable(result.maxGlobalValues);
+        }
+
+
+
+        function exeAlgoritmo() {
+            //var paramsObj = {
+            //};
+            $('#inicialStatus').hide();
+            //ajaxRequestLess('../Warehouse/OptimizeWarehouse', true, paramsObj, "optimizationForm", 'Ejecución del Algoritmo', '', "Aceptar",
+                $.ajax({
+                    url: '../Warehouse/OptimizeWarehouse',
+                    type: 'POST',
+                    data: {},
+                    success:function (response) {
+                        if (response.Success) {
+                            idOptimizacion = response.Data.optimizationId;
+                            localStorage.setItem(claveOptimizacion, idOptimizacion);
+                            localStorage.setItem('optimizationStatusVisible', 'true');
+
+                            $('#optimizationStatus').show();
+                            $('#statusMessage').text('Optimización iniciada.');
+                            checkStatus(response.Data.optimizationId);
+                        } else {
+                            // Mensaje del servidor (message, o ErrorMessage/ActionMessage de los filtros), como texto.
+                            showAlert('error', 'Ejecución del Algoritmo', escaparHtml('Error: ' + mensajeDeRespuesta(response, 'No se ha podido iniciar la ejecución del algoritmo.')), 'Aceptar');
+                            $('#inicialStatus').show();
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error en la solicitud AJAX:", status, error);
+                        // P. ej. 403 «La sesión de seguridad ha caducado. Recargue la página.»
+                        showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(xhr.responseJSON, 'No se ha podido iniciar la ejecución del algoritmo.')), 'Aceptar');
+                        $('#inicialStatus').show();
+                    }
+                });
+        }
+        //        });
+        //};
+
+
+        function checkStatus(optimizationId) {
+            $.ajax({
+                url: '@Url.Action("OptimizationStatus", "Warehouse")', //'../Warehouse/OptimizationStatus',
+                type: 'GET',
+                data: { id: optimizationId },
+                cache: false,
+                success: function (result) {
+                    if (result.success === false) {
+                        // Sondeo de un proceso que no es del proyecto activo: se deja de sondear.
+                        procesoAjeno(result);
+                        return;
+                    }
+                    if (result.redirectUrl) {
+                        localStorage.removeItem('optimizationStatusVisible');
+                        localStorage.removeItem(claveOptimizacion);
+                        clearInterval(intervalId);
+                        window.location.href = result.redirectUrl;
+                    } else {
+                        var time = 3000;
+                        if (result.status == 'Guardando') {
+                            $('#statusMessage').text('Estado: Guardando Solución en la Base de Datos: ' + result.progress + '% completado');
+                            $('#progressBar').css('width', result.progress + '%').attr('aria-valuenow', result.progress).text(result.progress + '%');
+                            time = 500;
+                        }
+                        else {
+                            if (result.status == 'Pausado') {
+                                $('#statusMessage').text('Estado: Pausado ' + result.progress + '% completado | Generación: ' + result.generation.toLocaleString("de-De"));
+                                $('#progressBar').css('width', result.progress + '%').attr('aria-valuenow', result.progress).text(result.progress + '%');
+                                $('#botonPausar').hide();
+                                $('#botonContinuar').show();
+                                if (document.querySelector('#botonDetener span').textContent == 'Deteniendo...')
+                                    $('#botonDetener').prop('disabled', true);
+                                else
+                                    $('#botonDetener').prop('disabled', false);
+                            }
+                            else {
+                                if (result.progress != 100) {
+                                    $('#statusMessage').text('Estado: ' + result.status + ': ' + result.progress + '% completado | Generación: ' + result.generation.toLocaleString("de-De"));
+                                    $('#progressBar').css('width', result.progress + '%').attr('aria-valuenow', result.progress).text(result.progress + '%');
+                                }
+                            }
+                        
+                        }
+                        var intervalId = setTimeout(function () { checkStatus(optimizationId); }, time);
+                        
+                        // Actualizar la tabla de máximos globales
+                        updateMaxGlobalTable(result.maxGlobalValues);
+
+                        if (result.status == 'Error') {
+                            localStorage.removeItem('optimizationStatusVisible');
+                            localStorage.removeItem(claveOptimizacion);
+                            clearInterval(intervalId);
+                        }
+                    }
+
+
+                    
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error en la solicitud AJAX:", status, error);
+                    $('#statusMessage').text('Error al obtener el estado de la optimización.');
+                }
+            });
+        }
+
+        function updateMaxGlobalTable(maxGlobalValues) {
+            //var headerRow = $('#maxGlobalHeader');
+            var valuesRow = $('#maxGlobalValues');
+
+            // Destruir los tooltips existentes antes de redibujar la tabla
+            $('.vertical-text').tooltip('dispose');
+
+            //headerRow.empty();
+            valuesRow.empty();
+
+            for (var i = 0; i < maxGlobalValues.length; i++) {
+                //headerRow.append('<th><div>Pos ' + (i + 1) + '</div></th>');
+                // Descripciones de artículos (datos de usuario): como texto y atributo, nunca como HTML.
+                var celda = $('<div class="vertical-text"></div>').attr('title', maxGlobalValues[i]).text(maxGlobalValues[i]);
+                valuesRow.append($('<td></td>').append(celda));
+            }
+
+            // Inicializar y controlar la visualización del tooltip
+            $('.vertical-text').each(function () {
+                $(this).tooltip({
+                    container: 'body',
+                    placement: 'auto',
+                    trigger: 'manual' // Usamos el trigger manual para controlar la visualización
+                }).on({
+                    mouseenter: function () {
+                        $(this).tooltip('show');
+                    },
+                    mouseleave: function () {
+                        $(this).tooltip('hide');
+                    }
+
+
+                });
+            });
+        }
+
+        function confirmarDetener() {
+            var askTitle = 'Confirmar';
+            var askMessage = 'Esta acción detendrá el proceso de ejecución. Desea Continuar?';
+            var btnOkText = 'Aceptar';
+            var btnCancelText = 'Cancelar';
+            $.confirm(
+                {
+                    icon: 'fa fa-question',
+                    theme: 'bootstrap',
+                    animation: 'scale',
+                    type: 'orange',
+                    title: askTitle,
+                    content: askMessage,
+                    buttons: {
+                        confirm: {
+                            text: btnOkText,
+                            btnClass: 'btn-primary',
+                            keys: ['enter'],
+                            action: function () {
+                                detenerAlgoritmo();
+
+                            }
+                        },
+                        cancel: {
+                            text: btnCancelText,
+                            keys: ['esc'],
+                            action: function () { }
+                        }
+                    }
+                }
+            );
+        }
+
+
+
+
+        function detenerAlgoritmo() {
+
+            $('#statusMessage').text('Estado: Deteniendo la Ejecución.');
+            // Deshabilitar el botón y cambiar su texto
+            $('#botonDetener').prop('disabled', true);
+            $('#botonPausar').prop('disabled', true);
+            $('#botonContinuar').prop('disabled', true);
+            document.querySelector('#botonDetener span').textContent = 'Deteniendo...';
+               
+            $.ajax({
+                url: '../Warehouse/DetenerOptimizacion',
+                type: 'POST',
+                data: { id: idOptimizacion },
+                success: function (data) {
+                    if (data && data.success === false) {
+                        procesoAjeno(data);
+                        return;
+                    }
+                    // Limpiar localStorage
+                    localStorage.removeItem(claveOptimizacion);
+                    localStorage.removeItem('optimizationStatusVisible');
+
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error al detener la optimización:", status, error);
+                    showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(xhr.responseJSON, 'Error al detener la ejecución del algoritmo genético.')), 'Aceptar');
+                },
+                
+            });
+
+        }
+
+        function pausarAlgoritmo() {
+            $('#botonPausar').prop('disabled', true);
+            $('#botonDetener').prop('disabled', true);
+            $.post('@Url.Action("PauseOptimization", "Warehouse")', { id: idOptimizacion }, function(data) {
+                if (data.success) {
+                    //$('#botonPausar').hide();
+                    //$('#botonContinuar').show();
+                } else {
+                    showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(data, 'No se ha podido pausar la ejecución.')), 'Aceptar');
+                }
+            }).fail(function (xhr) {
+                showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(xhr.responseJSON, 'No se ha podido pausar la ejecución.')), 'Aceptar');
+            });
+        }
+
+        function continuarAlgoritmo() {
+            $('#botonPausar').prop('disabled', false);
+            $('#botonDetener').prop('disabled', false);
+            $.post('@Url.Action("ResumeOptimization", "Warehouse")', { id: idOptimizacion }, function(data) {
+                if (data.success) {
+                    $('#botonContinuar').hide();
+                    $('#botonPausar').show();
+                } else {
+                    showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(data, 'No se ha podido reanudar la ejecución.')), 'Aceptar');
+                }
+            }).fail(function (xhr) {
+                showAlert('error', 'Ejecución del Algoritmo', escaparHtml(mensajeDeRespuesta(xhr.responseJSON, 'No se ha podido reanudar la ejecución.')), 'Aceptar');
+            });
+        }
+    </script>
+}
